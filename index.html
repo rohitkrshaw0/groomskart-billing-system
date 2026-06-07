@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GROOMSKART PRO</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- Supabase JS (v2) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* SCREEN STYLES (same as original) */
+    body { background-color: #000000; color: #ffffff; padding-bottom: 120px; font-family: 'Segoe UI', sans-serif; }
+    .card { background-color: #1a1a1a; border: 1px solid #444; margin-bottom: 15px; }
+    .card-header { color: #c5a059 !important; font-weight: 900; background-color: #222; border-bottom: 1px solid #555; font-size: 1.1em; }
+    label, .form-label { color: #e0e0e0 !important; font-weight: 500; font-size: 0.95em; }
+    .text-warning { color: #c5a059 !important; }
+    .text-info { color: #0dcaf0 !important; }
+    .text-muted { color: #aaa !important; }
+    .form-control, .form-select { background-color: #333333 !important; border: 1px solid #777 !important; color: #ffffff !important; font-weight: 600; }
+    .form-control::placeholder { color: #bbbbbb !important; opacity: 1; }
+    .form-control:focus { border-color: #c5a059 !important; box-shadow: none; background-color: #444 !important; }
+    #billNo, #delDate, #cPhone, #cName, #cWearer { background-color: #ffffff !important; color: #000000 !important; font-weight: 800; border: 2px solid #ccc; }
+    .ghost { font-size: 0.8em; color: #FFD700 !important; display: block; margin-top: 2px; font-weight: bold; min-height: 15px; }
+    .bp-header { color: #ffffff !important; font-size: 0.95em; font-weight: 900; text-transform: uppercase; margin-bottom: 5px; display: block; letter-spacing: 1px; border-bottom: 1px solid #444; padding-bottom: 2px; }
+    .bright-label { color: #ffffff !important; font-weight: bold; }
+    .modal { z-index: 20000 !important; }
+    .modal-backdrop { z-index: 19000 !important; }
+    .modal-content { background-color: #ffffff !important; color: #000000 !important; border: 4px solid #c5a059; }
+    .modal-header .btn-close { filter: none !important; opacity: 1; }
+    .modal-body { font-size: 1.1em; font-weight: bold; }
+    .btn-gold { background-color: #c5a059; color: #000; font-weight: 800; border: none; }
+    .hidden { display: none !important; }
+    #jobCardArea, #thermalPrintArea { display: none !important; }
+
+    /* Dashboard specific small styles */
+    .dash-section { margin-top: 12px; }
+    .dash-list { max-height: 320px; overflow-y: auto; }
+    .dash-item { padding: 8px; border-bottom: 1px dashed #444; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .dash-item .meta { font-weight: 700; color: #fff; }
+    .dash-item .muted { color: #aaa; font-weight: 600; font-size: 0.9em; }
+    .badge-delayed { background: #ff4d4d; color: #000; font-weight: 800; padding: 4px 8px; border-radius: 4px; }
+    .btn-small { padding: 6px 10px; font-size: 0.9em; }
+    .summary-table th, .summary-table td { color: #fff; }
+    .summary-card { background: #111; border: 1px solid #333; }
+
+    @media print { /* same as original print rules */
+      body, html { margin: 0 !important; padding: 0 !important; background-color: white !important; color: black !important; }
+      #mainAppContainer, .modal, .modal-backdrop { display: none !important; }
+      body.mode-standard #jobCardArea { display: flex !important; width: 100%; height: 100vh; }
+      body.mode-thermal #thermalPrintArea { display: block !important; }
+      * { color: #000 !important; background: transparent !important; }
+      .ticket-half { flex: 1; padding: 4mm; display: flex; flex-direction: column; border: none; }
+      .ticket-left { border-right: 2px dashed #000; }
+      .mini-header { border-bottom: 2px solid #000; padding-bottom: 2px; margin-bottom: 2px; display: flex; justify-content: space-between; align-items: flex-start; }
+      .mini-title { font-size: 18pt; font-weight: 900; margin: 0; text-transform: uppercase; }
+      .mini-meta { font-size: 11pt; line-height: 1.2; font-weight: bold; }
+      .mini-swatch { width: 50px; height: 50px; border: 1px solid #000; object-fit: cover; }
+      .prom-box { border: 2px solid #000; text-align: center; font-weight: 900; font-size: 14pt; padding: 4px; margin-bottom: 8px; text-transform: uppercase; }
+      .urgent-box { color: red !important; font-weight: 900; font-size: 14pt; text-transform: uppercase; margin-bottom: 5px; display: block; text-align: left; }
+      .bp-grid-container { display: flex; flex-wrap: wrap; gap: 2px; margin-bottom: 8px; }
+      .bp-box { border: 1px solid #000; width: 48%; display: flex; }
+      .bp-lbl { border-right: 1px solid #000; font-size: 9pt; width: 40%; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+      .bp-val { font-size: 10pt; width: 60%; display: flex; align-items: center; justify-content: center; font-weight: 900; }
+      .mini-table { width: 100%; border-collapse: collapse; font-size: 11pt; border: 1px solid #000; margin-bottom: 5px; }
+      .mini-table th { border: 1px solid #000; padding: 2px 5px; text-align: left; width: 40%; font-weight: bold; text-transform: uppercase; }
+      .mini-table td { border: 1px solid #000; padding: 1px 5px; font-weight: 900; font-size: 12pt; text-align: right; height: 24px; }
+      .mini-footer { border-top: 2px solid #000; padding-top: 5px; font-size: 10pt; }
+      .footer-row { margin-bottom: 3px; border-bottom: 1px dotted #999; padding-bottom: 2px; }
+      .d-date-box { border: 2px solid #000; font-weight: 900; padding: 4px 8px; display: inline-block; font-size: 12pt; }
+      .th-container { width: 100%; font-family: sans-serif; }
+      .th-header { text-align: center; border-bottom: 3px solid #000; padding-bottom: 5px; margin-bottom: 5px; }
+      .th-title { font-size: 16pt; font-weight: 900; display: block; text-transform: uppercase; }
+      .th-meta { font-size: 10pt; font-weight: bold; }
+      .th-table { width: 100%; border-collapse: collapse; font-size: 11pt; margin-bottom: 5px; }
+      .th-table th, .th-table td { border: 1px solid #000; padding: 4px; }
+      .th-table th { text-align: left; width: 40%; font-weight: bold; }
+      .th-table td { text-align: right; font-weight: 900; }
+      .th-sep { border-top: 2px dashed #000; border-bottom: 2px dashed #000; font-weight: 900; text-align: center; padding: 4px; margin: 8px 0; text-transform: uppercase; }
+      .th-block-inv { border: 3px solid #000; padding: 5px; text-align: center; font-weight: 900; font-size: 12pt; margin: 5px 0; text-transform: uppercase; }
+  @media print {
+  /* Center measurement values */
+  .mini-table td {
+    text-align: center !important;
+  }
+}
+
+   }
+/* ================= DASHBOARD TEXT VISIBILITY FIX ================= */
+
+/* Force dark background + white text inside dashboard cards */
+#dashboardArea,
+#dashboardArea * {
+  color: #ffffff !important;
+}
+
+/* Fix white Bootstrap table cells */
+#dashboardArea table,
+#dashboardArea table td,
+#dashboardArea table th {
+  background-color: transparent !important;
+  color: #ffffff !important;
+  border-color: rgba(255,255,255,0.08) !important;
+}
+
+/* Slight contrast for rows so text doesn’t float */
+#dashboardArea table tbody tr td {
+  background-color: rgba(255,255,255,0.03) !important;
+}
+
+/* Muted text should still be readable */
+#dashboardArea .text-muted,
+#dashboardArea .muted {
+  color: rgba(255,255,255,0.55) !important;
+}
+
+/* Buttons stay readable */
+#dashboardArea .btn {
+  color: #ffffff !important;
+}
+
+/* Gold buttons keep gold text readable */
+#dashboardArea .btn-gold {
+  color: #000000 !important;
+}
+/* =============================================================== */
+/* hide the dashboard edge-tab (and any fixed UI) when printing */
+  @media print {
+    /* primary fix: remove the edge-tab */
+    .dashboard-tab {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    /* also hide any floating fixed controls that shouldn't print */
+    .fixed,      /* generic class if you used it */
+    .sticky-btn, /* any other names you used for fixed buttons */
+    #pinLock,    /* PIN overlay (if visible) */
+    .pager,      /* pagination controls */
+    .no-print    /* utility class you can add to anything to hide when printing */
+    {
+      display: none !important;
+      visibility: hidden !important;
+    }
+
+    /* keep page background/colours consistent in print (optional but useful) */
+    html, body { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  }
+  </style>
+</head>
+<body>
+   <a href="dashboard.html" class="dashboard-tab">
+  Dashboard →
+</a>
+
+<style>
+.dashboard-tab {
+  position: fixed;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #111;
+  color: #f5c542;
+  padding: 12px 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-decoration: none;
+  border-radius: 8px 0 0 8px;
+  border: 1px solid #2a2a2a;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  z-index: 999;
+}
+
+.dashboard-tab:hover {
+  background: #1a1a1a;
+  color: #ffd666;
+}
+</style>
+
+  <!-- ===== OPERATOR PIN SCREEN ===== -->
+  <div id="pinLock" style="
+    position: fixed;
+    inset: 0;
+    background: #111;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 9999;
+    font-family: system-ui, sans-serif;">
+    <div style="
+      background: #1e1e1e;
+      padding: 30px;
+      border-radius: 10px;
+      width: 300px;
+      text-align: center;">
+      <h2 style="margin-bottom: 10px;">Operator Access</h2>
+      <p style="font-size: 14px; opacity: 0.7;">Enter PIN to continue</p>
+
+      <input id="pinInput" type="password" placeholder="PIN" style="width: 100%; padding: 10px; font-size: 18px; text-align: center; margin: 15px 0; border-radius: 6px; border: none; outline: none;" />
+
+      <button id="pinUnlockBtn" style="width: 100%; padding: 10px; font-size: 16px; background: #4CAF50; color: white; border: none; border-radius: 6px; cursor: pointer;">Unlock</button>
+
+      <p id="pinError" style="color: #ff4d4d; margin-top: 10px; display: none;">Wrong PIN</p>
+    </div>
+  </div>
+
+  <div id="mainAppContainer" class="container mt-3">
+    <h4 class="text-center" style="color:#c5a059">GROOMSKART <span class="small text-white">PRO</span></h4>
+
+    <div class="card p-3">
+      <div class="row g-3">
+        <div class="col-6"><label class="small text-warning">Bill / Order No *</label><input type="text" id="billNo" class="form-control"></div>
+        <div class="col-6"><label class="small text-warning">Delivery Date *</label><input type="date" id="delDate" class="form-control"></div>
+
+        <div class="col-12">
+          <label class="text-warning">Customer Search (Phone or Name)</label>
+          <div class="input-group mb-2">
+            <input type="text" id="searchAny" class="form-control" placeholder="Type Phone or Name...">
+            <button class="btn btn-gold" type="button" onclick="decideSearch()">SEARCH</button>
+          </div>
+          <input type="hidden" id="cPhone">
+          <div id="searchMsg" class="small fw-bold text-warning text-center"></div>
+        </div>
+
+        <div class="col-6"><label>Billing Name</label><input type="text" id="cName" class="form-control" placeholder="Name"></div>
+        <div class="col-6"><label class="text-info">Wearer</label><input type="text" id="cWearer" class="form-control" placeholder="e.g. Groom"></div>
+
+        <div id="historyBlock" class="col-12 hidden">
+           <div class="p-2 border border-warning rounded">
+               <label style="color:#c5a059">History Found:</label>
+               <div class="input-group">
+                  <select id="wearerHistorySelect" class="form-select border-warning" onchange="loadSelectedWearer()">
+                     <option value="">-- Select History Item --</option>
+                  </select>
+                  <button class="btn btn-outline-light" type="button" onclick="triggerReprintLogic()">🖨️ REPRINT</button>
+               </div>
+           </div>
+        </div>
+      </div>
+
+      <div class="row mt-3 g-2">
+        <div class="col-6"><button type="button" class="btn btn-outline-info w-100" onclick="nextPerson()">Next Person</button></div>
+        <div class="col-6"><button type="button" class="btn btn-outline-danger w-100" onclick="fullReset()">New Bill</button></div>
+      </div>
+    </div>
+
+    <form id="orderForm" onsubmit="return false;">
+      <input type="hidden" id="currentVer" value="0">
+      <div class="card">
+        <div class="card-header">Garment & Style</div>
+        <div class="card-body">
+          <select id="gType" class="form-select mb-3" onchange="uiLogic()">
+            <option value="Suit">Suit / Tuxedo</option>
+            <option value="Blazer">Blazer</option>
+            <option value="Shirt">Shirt</option>
+            <option value="Pant">Pant</option>
+            <option value="Kurta">Kurta</option>
+            <option value="Indowestern">Indowestern</option>
+            <option value="Sherwani">Sherwani</option>
+            <option value="Nehru Jacket">Nehru Jacket</option>
+            <option value="Waistcoat">Waistcoat</option>
+            <option value="Patiala">Patiala</option>
+            <option value="Pyjama">Pyjama</option>
+            <option value="Churidar">Churidar</option>
+            <option value="Aligarh">Aligarh</option>
+          </select>
+
+          <div class="row g-2 mb-3 p-2 border border-secondary rounded">
+              <div class="col-12"><label class="small text-muted">Fabric Details</label></div>
+
+              <div id="fabricUpperBlock" class="col-12 row g-2">
+                <div class="col-8"><input type="text" id="fabricUpperName" class="form-control" placeholder="Fabric Name (Upper)"></div>
+                <div class="col-4"><input type="text" id="fabricUpperColor" class="form-control" placeholder="Color (Upper)"></div>
+              </div>
+
+              <div id="fabricLowerBlock" class="col-12 row g-2 hidden mt-2">
+                <div class="col-8"><input type="text" id="fabricLowerName" class="form-control" placeholder="Fabric Name (Lower)"></div>
+                <div class="col-4"><input type="text" id="fabricLowerColor" class="form-control" placeholder="Color (Lower)"></div>
+              </div>
+          </div>
+
+          <div id="opt_suit" class="hidden p-2 border border-secondary rounded mb-2">
+            <div id="div_suit_style_box">
+                <label class="small text-warning">Style Type</label>
+                <select id="suitStyle" class="form-select mb-2" onchange="uiLogic()">
+                  <option>2-Piece</option>
+                  <option>3-Piece</option>
+                  <option>Double Breasted</option>
+                  <option>Tuxedo</option>
+                  <option>Jodhpuri / Prince Suit</option>
+                </select>
+            </div>
+            <div class="row g-2 mt-2">
+               <div class="col-4" id="div_lapel_box"><label class="small">Lapel</label><select id="suitLapel" class="form-select form-select-sm"><option value="Notched">Notched</option><option value="Peak">Peak</option><option value="Shawl">Shawl</option></select></div>
+               <div class="col-4"><label class="small">Buttons</label><select id="suitButtons" class="form-select form-select-sm"><option value="1 Button">1 Btn</option><option value="2 Buttons">2 Btn</option><option value="3 Buttons">3 Btn</option><option value="4 Buttons (DB)">4 Btn (DB)</option><option value="5 Buttons (Jodhpuri)">5 Btn (Jodhpuri)</option><option value="6 Buttons (DB)">6 Btn (DB)</option></select></div>
+               <div class="col-4"><label class="small">Vents</label><select id="suitVent" class="form-select form-select-sm"><option value="Side Open">Side</option><option value="Back Single">Back</option><option value="No Open">None</option></select></div>
+            </div>
+            <div id="wc_block" class="hidden mt-2 p-2" style="border-left: 3px solid #c5a059; background: #222;">
+              <div class="row g-2">
+                <div class="col-12"><strong class="text-warning" style="font-size:0.9em;">3-Piece Specs:</strong></div>
+                <div class="col-6"><label class="small">W.Coat Length</label><input type="number" id="wc_len" class="form-control"></div>
+                <div class="col-6"><label class="small">W.Coat Neck</label><select id="wc_neck" class="form-select"><option>V-Neck</option><option>U-Neck</option><option>Round</option><option>Double Breasted</option></select></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="opt_indo" class="hidden p-2 border border-secondary rounded mb-2">
+              <select id="indoStyle" class="form-select" onchange="uiLogic()">
+                 <option>Indowestern with Kaaj</option>
+                 <option>Open Indowestern</option>
+              </select>
+              <div id="indo_inner" class="hidden mt-2">
+                 <input type="number" id="indo_inner_len" class="form-control" placeholder="Inner Jacket Len">
+              </div>
+          </div>
+
+          <div id="opt_kurta" class="hidden p-2 border border-secondary rounded mb-2"><div class="btn-group w-100"><input type="radio" class="btn-check" name="k_sleeve" id="ks1" value="Cuff" checked onchange="uiLogic()"><label class="btn btn-outline-secondary" for="ks1">Cuff</label><input type="radio" class="btn-check" name="k_sleeve" id="ks2" value="Mohri" onchange="uiLogic()"><label class="btn btn-outline-secondary" for="ks2">Mohri</label></div></div>
+        </div>
+      </div>
+
+      <div id="mod_upper" class="card measurement-box">
+        <div class="card-header">Upper Measurements</div>
+        <div class="card-body">
+          <div class="row g-2">
+            <div class="col-4"><label>Length</label><input type="number" id="u_len" class="form-control req-upper"><span id="g_u_len" class="ghost"></span></div>
+            <div class="col-4"><label>Chest</label><input type="number" id="u_chest" class="form-control req-upper"><span id="g_u_chest" class="ghost"></span></div>
+            <div class="col-4"><label>Stomach</label><input type="number" id="u_stom" class="form-control req-upper"><span id="g_u_stom" class="ghost"></span></div>
+            <div class="col-4"><label>Hip</label><input type="number" id="u_hip" class="form-control req-upper"><span id="g_u_hip" class="ghost"></span></div>
+            <div class="col-4"><label>Shoulder</label><input type="number" id="u_shld" class="form-control req-upper"><span id="g_u_shld" class="ghost"></span></div>
+            <div class="col-4" id="div_hand"><label>Hand</label><input type="number" id="u_slv" class="form-control req-upper"><span id="g_u_slv" class="ghost"></span></div>
+            <div class="col-4" id="div_neck"><label>Neck</label><input type="number" id="u_neck" class="form-control"><span id="g_u_neck" class="ghost"></span></div>
+            <div class="col-4 hidden" id="div_cuff"><label>Cuff</label><input type="number" id="u_cuff" class="form-control"><span id="g_u_cuff" class="ghost"></span></div>
+            <div class="col-4 hidden" id="div_mohri_u"><label>Mohri</label><input type="number" id="u_mohri" class="form-control"><span id="g_u_mohri" class="ghost"></span></div>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-secondary w-100 mt-3" onclick="document.getElementById('opt_meas').classList.toggle('hidden')">Show Advanced</button>
+          <div id="opt_meas" class="hidden row g-2 mt-2">
+            <div class="col-3"><label>X-Back</label><input type="number" id="u_xb" class="form-control"><span id="g_u_xb" class="ghost"></span></div>
+            <div class="col-3"><label>Bicep</label><input type="number" id="u_bic" class="form-control"><span id="g_u_bic" class="ghost"></span></div>
+            <div class="col-3"><label>ArmH</label><input type="number" id="u_ah" class="form-control"><span id="g_u_ah" class="ghost"></span></div>
+            <div class="col-3"><label>F.Ch</label><input type="number" id="u_fc" class="form-control"><span id="g_u_fc" class="ghost"></span></div>
+            <div class="col-3"><label>B.Ch</label><input type="number" id="u_bc" class="form-control"><span id="g_u_bc" class="ghost"></span></div>
+          </div>
+          <div class="mt-2"><label style="color:#c5a059">Loosing (Inches):</label><input type="number" id="val_loosing" class="form-control d-inline w-25 req-upper" placeholder="4"></div>
+        </div>
+      </div>
+
+      <div id="mod_lower" class="card hidden measurement-box">
+        <div class="card-header">Lower Measurements</div>
+        <div class="card-body">
+          <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="halfElastic"><label class="form-check-label text-warning">Half Elastic</label></div>
+          <div class="row g-2">
+            <div class="col-4"><label>Length</label><input type="number" id="l_len" class="form-control req-lower"><span id="g_l_len" class="ghost"></span></div>
+            <div class="col-4"><label>Waist</label><input type="number" id="l_waist" class="form-control req-lower"><span id="g_l_waist" class="ghost"></span></div>
+            <div class="col-4"><label>Thigh</label><input type="number" id="l_thigh" class="form-control req-lower"><span id="g_l_thigh" class="ghost"></span></div>
+            <div class="col-4"><label>Asan/Rise</label><input type="number" id="l_asan" class="form-control req-lower"><span id="g_l_asan" class="ghost"></span></div>
+            <div class="col-4"><label>Hip</label><input type="number" id="l_hip" class="form-control req-lower"><span id="g_l_hip" class="ghost"></span></div>
+            <div class="col-4"><label>Mohri</label><input type="number" id="l_mohri" class="form-control req-lower"><span id="g_l_mohri" class="ghost"></span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">Body Profile (Required)</div>
+        <div class="card-body">
+          <div class="mb-3"><span class="bp-header">BACK</span><div class="btn-group w-100"><input type="radio" class="btn-check" name="p_back" id="b1" value="Normal" checked><label class="btn btn-outline-gold" for="b1">Normal</label><input type="radio" class="btn-check" name="p_back" id="b2" value="Hunched"><label class="btn btn-outline-gold" for="b2">Hunched</label><input type="radio" class="btn-check" name="p_back" id="b3" value="Erect"><label class="btn btn-outline-gold" for="b3">Erect</label></div></div>
+          <div class="mb-3"><span class="bp-header">STOMACH</span><div class="btn-group w-100"><input type="radio" class="btn-check" name="p_stom" id="s1" value="Flat" checked><label class="btn btn-outline-gold" for="s1">Flat</label><input type="radio" class="btn-check" name="p_stom" id="s2" value="Medium"><label class="btn btn-outline-gold" for="s2">Medium</label><input type="radio" class="btn-check" name="p_stom" id="s3" value="Heavy"><label class="btn btn-outline-gold" for="s3">Heavy</label></div></div>
+          <div class="mb-3"><span class="bp-header">SHOULDER</span><div class="btn-group w-100"><input type="radio" class="btn-check" name="p_shld" id="h1" value="Regular" checked><label class="btn btn-outline-gold" for="h1">Regular</label><input type="radio" class="btn-check" name="p_shld" id="h2" value="Sloping"><label class="btn btn-outline-gold" for="h2">Sloping</label><input type="radio" class="btn-check" name="p_shld" id="h3" value="Square"><label class="btn btn-outline-gold" for="h3">Square</label></div></div>
+          <div><span class="bp-header">NECK</span><div class="btn-group w-100"><input type="radio" class="btn-check" name="p_neck" id="n1" value="Normal" checked><label class="btn btn-outline-gold" for="n1">Normal</label><input type="radio" class="btn-check" name="p_neck" id="n2" value="Short"><label class="btn btn-outline-gold" for="n2">Short</label><input type="radio" class="btn-check" name="p_neck" id="n3" value="Long"><label class="btn btn-outline-gold" for="n3">Long</label></div></div>
+        </div>
+      </div>
+
+      <div class="card p-3">
+        <label class="bright-label">Notes (Upper)</label>
+        <textarea id="notesUpper" class="form-control mb-2" rows="2" placeholder="Notes for Upper (e.g. padding, lapel, inner length)"></textarea>
+        <label class="bright-label small text-warning mt-2">Fabric Photo</label>
+        <input type="file" id="fabricPhoto" class="form-control mb-3" accept="image/*">
+
+        <div id="notesLowerBlock" class="hidden mt-2">
+          <label class="bright-label">Notes (Lower)</label>
+          <textarea id="notesLower" class="form-control mb-2" rows="2" placeholder="Notes for Lower (e.g. grip, half elastic)"></textarea>
+        </div>
+
+        <button id="btnSave" type="button" class="btn btn-gold w-100 py-3 mb-2" onclick="openSummaryBeforeSave()">SAVE ORDER</button>
+        <button id="btnPrint" type="button" class="btn btn-outline-light w-100" onclick="showPrintModal()" disabled>PRINT OPTIONS</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modals and print layout (same as original) -->
+  <div class="modal fade" id="nameSearchModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+         <div class="modal-header">
+             <h5 class="modal-title">Select Customer</h5>
+             <button type="button" class="btn-close" onclick="closeAllModals()"></button>
+         </div>
+         <div class="modal-body" id="nameSearchResults"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="statusModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">System</h5>
+                <button type="button" class="btn-close" onclick="closeAllModals()"></button>
+            </div>
+            <div class="modal-body" id="statusModalBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-gold" onclick="closeAllModals()">OK</button>
+            </div>
+        </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="printModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+            <h5 class="modal-title">Select Format</h5>
+            <button type="button" class="btn-close" onclick="closeAllModals()"></button>
+        </div>
+        <div class="modal-body d-grid gap-3">
+           <button class="btn btn-dark btn-lg py-3" onclick="doPrint('standard')">📄 Standard Job Card (A5)</button>
+           <button class="btn btn-warning btn-lg py-3 fw-bold" onclick="doPrint('thermal')">🧾 Thermal Receipt (3 Inch)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY BEFORE SAVE MODAL -->
+  <div class="modal fade" id="summaryModal" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">Order — Summary (Read-only)</h5>
+          <button type="button" class="btn-close" onclick="closeAllModals()"></button>
+        </div>
+        <div class="modal-body">
+          <div id="summaryBody" style="font-weight:700; color:#000; background:#fff; padding:12px; border-radius:6px;"></div>
+          <div id="summaryWarnings" style="margin-top:12px;"></div>
+        </div>
+        <div class="modal-footer">
+          <button id="summaryBackBtn" class="btn btn-outline-dark" onclick="closeAllModals()">Back & Edit</button>
+          <button id="summaryConfirmBtn" class="btn btn-gold" onclick="confirmSaveFromSummary()">Confirm & Save</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="jobCardArea" class="hidden">
+    <!-- full print layout HTML same as your original - trimmed here for brevity in output -->
+    <!-- Left and right print columns with ids used in populateStandardCard -->
+    <div class="ticket-half ticket-left" id="print_left_col">
+      <div class="mini-header">
+        <div><h2 class="mini-title">GROOMSKART</h2><div class="mini-meta">Bill: <span id="pj_bill_L"></span><br>Name: <span id="pj_name_L"></span></div></div>
+        <img id="pj_photo_L" class="mini-swatch" src="">
+      </div>
+      <div id="pj_urgent_L" class="urgent-box hidden">⚠️ URGENT</div>
+      <div class="prom-box"><span id="pj_item_L"></span></div>
+      <div class="bp-grid-container">
+        <div class="bp-box"><div class="bp-lbl">BACK</div><div class="bp-val" id="pj_bp_back_L"></div></div>
+        <div class="bp-box"><div class="bp-lbl">STOM</div><div class="bp-val" id="pj_bp_stom_L"></div></div>
+        <div class="bp-box"><div class="bp-lbl">SHLD</div><div class="bp-val" id="pj_bp_shld_L"></div></div>
+        <div class="bp-box"><div class="bp-lbl">NECK</div><div class="bp-val" id="pj_bp_neck_L"></div></div>
+      </div>
+      <table class="mini-table"><tbody id="pj_tbl_upper"></tbody></table>
+      <div class="mini-footer">
+        <div class="footer-row" id="pj_design_row_L"><strong>DESIGN:</strong> <span id="pj_design_L"></span></div>
+        <div class="footer-row"><strong>FABRIC:</strong> <span id="pj_fab_L"></span></div>
+        <div class="footer-row"><strong>LOOSING:</strong> <span id="pj_loose_L"></span></div>
+        <div class="footer-row"><strong>NOTES:</strong> <span id="pj_notes_L"></span></div>
+        <div class="mt-2"><span class="d-date-box">DELIVERY: <span id="pj_del_L"></span></span></div>
+      </div>
+    </div>
+
+    <div class="ticket-half ticket-right" id="print_right_col">
+      <div class="mini-header">
+        <div><h2 class="mini-title">GROOMSKART</h2><div class="mini-meta">Bill: <span id="pj_bill_R"></span><br>Name: <span id="pj_name_R"></span></div></div>
+        <img id="pj_photo_R" class="mini-swatch" src="">
+      </div>
+      <div id="pj_urgent_R" class="urgent-box hidden">⚠️ URGENT</div>
+      <div class="prom-box"><span id="pj_item_R"></span></div>
+      <table class="mini-table"><tbody id="pj_tbl_lower"></tbody></table>
+      <div class="mini-footer">
+        <div class="footer-row"><strong>WAIST TYPE:</strong> <span id="pj_waist_type_R"></span></div>
+        <div class="footer-row"><strong>FABRIC:</strong> <span id="pj_fab_R"></span></div>
+        <div class="footer-row"><strong>NOTES:</strong> <span id="pj_notes_R"></span></div>
+        <div class="mt-2"><span class="d-date-box">DELIVERY: <span id="pj_del_R"></span></span></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="thermalPrintArea" class="hidden">
+    <div class="th-container">
+      <div class="th-header">
+         <span id="th_item" class="th-title"></span>
+         <div class="th-meta">Bill: <span id="th_bill"></span></div>
+         <div class="th-meta" id="th_name"></div>
+      </div>
+      <table class="th-table"><tbody id="th_tbody_up"></tbody></table>
+      <div id="th_design_block" class="th-block-inv"></div>
+      <table class="th-table">
+        <tr id="th_fab_upper_row"><th>Fabric (Upper)</th><td id="th_fab_upper"></td></tr>
+        <tr id="th_fab_lower_row" class="hidden"><th>Fabric (Lower)</th><td id="th_fab_lower"></td></tr>
+        <tr><th>Loose</th><td id="th_loose"></td></tr>
+        <tr id="th_wc_row" class="hidden"><th>Waist Coat</th><td id="th_wc_len"></td></tr>
+        <tr id="th_fab_col_row"><th>Color</th><td id="th_fab_col"></td></tr>
+      </table>
+      <div id="th_lower_section" class="hidden">
+        <div class="th-sep">PANT / LOWER</div>
+        <table class="th-table"><tbody id="th_tbody_low"></tbody></table>
+      </div>
+      <div class="th-block-inv">
+        D. Date: <span id="th_del_date"></span>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===== OPERATOR PIN LOCK ===== */
+const OPERATOR_PIN = "3265"; // CHANGE THIS to your desired PIN
+window.appUnlocked = false;
+
+/* unlock handler — uses global window.appUnlocked consistently */
+function unlockApp() {
+  const inputEl = document.getElementById("pinInput");
+  const input = inputEl ? String(inputEl.value || '') : '';
+  const error = document.getElementById("pinError");
+
+  if (input === OPERATOR_PIN) {
+    window.appUnlocked = true;
+    const lock = document.getElementById("pinLock");
+    if (lock) lock.style.display = "none";
+    if (error) { error.style.display = "none"; error.innerText = ''; }
+    // focus first field
+    setTimeout(() => { const el = document.getElementById('billNo'); if (el) el.focus(); }, 50);
+    // load dashboard automatically after unlock
+    setTimeout(() => { try { loadDashboardData(); } catch(e) { console.warn('dashboard load deferred', e); } }, 250);
+    return true;
+  } else {
+    if (error) { error.style.display = "block"; error.innerText = 'Wrong PIN'; }
+    return false;
+  }
+}
+
+/* ---------- CONFIG: Supabase details - keep anon key only, DO NOT PUT service_role key ---------- */
+const SUPABASE_URL = "https://qsjvcpgknuslfciwmmst.supabase.co"; // <- your Supabase URL
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFzanZjcGdrbnVzbGZjaXdtbXN0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njc5NjA0MTMsImV4cCI6MjA4MzUzNjQxM30.b6xrtKEM3jBS7wtyYmb3p17oeibYTTLLChrBh5Pvozo"; // <- public anon key
+const STORAGE_BUCKET = 'groomskart_fabrics'; // bucket name - create this in Supabase storage and set public
+
+// init client
+const supa = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+// expose globally for any code that references window.supa
+window.supa = supa;
+window.supabaseClient = supa; // optional alias used in some places
+let currentUser = null;
+
+// last saved snapshot for no-change detection (UI-only)
+let lastSavedFormSnapshot = null;
+
+/* ---------- session init ---------- */
+(async function initSession(){
+  try {
+    if (supa && supa.auth && typeof supa.auth.getSession === 'function') {
+      const { data, error } = await supa.auth.getSession();
+      if (!error && data && data.session) {
+        currentUser = data.session.user;
+        console.info('Logged in user:', currentUser.id);
+      } else {
+        currentUser = null; // anonymous
+      }
+    }
+  } catch (e) { console.warn('Session init error', e); }
+})();
+
+/* ---------- Utility functions ---------- */
+function showModal(msg) {
+  const body = document.getElementById('statusModalBody');
+  if (body) body.innerText = msg;
+  new bootstrap.Modal(document.getElementById('statusModal')).show();
+}
+
+function closeAllModals() {
+  document.querySelectorAll('.modal').forEach(m => {
+    const instance = bootstrap.Modal.getInstance(m);
+    if (instance) instance.hide();
+  });
+  document.body.classList.remove('modal-open');
+  const backdrops = document.querySelectorAll('.modal-backdrop');
+  backdrops.forEach(b => b.remove());
+}
+
+/* ---------- Local autosave ---------- */
+let isDirty = false;
+let isSaving = false;
+const AUTOSAVE_KEY = 'groomskart_autosave';
+let autosaveTimer = null;
+const AUTOSAVE_DELAY = 2000;
+function scheduleAutosave() { if (autosaveTimer) clearTimeout(autosaveTimer); autosaveTimer = setTimeout(performAutosave, AUTOSAVE_DELAY); }
+function performAutosave() { try { const data = getFormObject(); const snapshot = { time: new Date().toISOString(), data }; localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(snapshot)); } catch(e){console.warn('Autosave failed', e);} }
+function tryRestoreSnapshot() { try { const raw = localStorage.getItem(AUTOSAVE_KEY); if(!raw) return; const snap = JSON.parse(raw); if(!snap||!snap.data) { localStorage.removeItem(AUTOSAVE_KEY); return; } const when = new Date(snap.time).toLocaleString(); if (confirm(`Unsaved order found (saved ${when}). Restore it now?`)) restoreSnapshot(snap.data); else localStorage.removeItem(AUTOSAVE_KEY); } catch(e){console.warn('restore snapshot failed', e);} }
+function restoreSnapshot(data){ if(!data) return; try { document.getElementById('billNo').value = data.billNo || ''; document.getElementById('delDate').value = data.delDate || ''; document.getElementById('cName').value = data.name || ''; document.getElementById('cWearer').value = data.wearer || ''; if (data.garment) document.getElementById('gType').value = data.garment; document.getElementById('fabricUpperName').value = data.fabUpperName || ''; document.getElementById('fabricUpperColor').value = data.fabUpperColor || ''; document.getElementById('fabricLowerName').value = data.fabLowerName || ''; document.getElementById('fabricLowerColor').value = data.fabLowerColor || ''; document.getElementById('notesUpper').value = data.notesUpper || data.notes || ''; document.getElementById('notesLower').value = data.notesLower || data.notesLower || ''; document.getElementById('val_loosing').value = data.loosing || ''; if (data.style) { if (data.style.suit) document.getElementById('suitStyle').value = data.style.suit; if (data.style.lapel) document.getElementById('suitLapel').value = data.style.lapel; if (data.style.btns) document.getElementById('suitButtons').value = data.style.btns; if (data.style.vent) document.getElementById('suitVent').value = data.style.vent; if (data.style.indoInnerLen) document.getElementById('indo_inner_len').value = data.style.indoInnerLen; }
+    if (data.upper) { ['len','chest','stom','hip','shld','slv','neck','xb','bic','cuff','mohri'].forEach(k => { const el = document.getElementById('u_' + k); if (el && data.upper[k] !== undefined) el.value = data.upper[k]; }); }
+    if (data.lower) { ['len','waist','thigh','asan','hip','mohri'].forEach(k => { const el = document.getElementById('l_' + k); if (el && data.lower[k] !== undefined) el.value = data.lower[k]; }); }
+    if (data.posture) { if (data.posture.back) { const el = document.querySelector(`input[name="p_back"][value="${data.posture.back}"]`); if (el) el.checked = true; } if (data.posture.stomach) { const el = document.querySelector(`input[name="p_stom"][value="${data.posture.stomach}"]`); if (el) el.checked = true; } if (data.posture.shoulder) { const el = document.querySelector(`input[name="p_shld"][value="${data.posture.shoulder}"]`); if (el) el.checked = true; } if (data.posture.neck) { const el = document.querySelector(`input[name="p_neck"][value="${data.posture.neck}"]`); if (el) el.checked = true; } }
+    const half = document.getElementById('halfElastic'); if (half) half.checked = (data.pantStyle === 'Half Elastic'); uiLogic(); isDirty = true; const btn = document.getElementById('btnSave'); if (btn) btn.innerText = "SAVE ORDER *"; } catch(e){console.warn('restoreSnapshot error', e);} }
+function clearSnapshot(){ localStorage.removeItem(AUTOSAVE_KEY); }
+
+/* DOM ready - wire autosave listeners and pin handlers */
+document.addEventListener('DOMContentLoaded', () => {
+  const inputs = document.querySelectorAll('input, select, textarea');
+  inputs.forEach(el => { el.addEventListener('input', () => { isDirty = true; const btn = document.getElementById('btnSave'); if (btn && btn.innerText === "SAVE ORDER") btn.innerText = "SAVE ORDER *"; scheduleAutosave(); }); });
+  const today = new Date().toISOString().split('T')[0]; const delEl = document.getElementById('delDate'); if (delEl) delEl.setAttribute('min', today);
+  tryRestoreSnapshot();
+
+  // PIN unlock button handler + Enter key
+  const pinBtn = document.getElementById('pinUnlockBtn');
+  if (pinBtn) pinBtn.addEventListener('click', () => { const ok = unlockApp(); if (!ok) { const inEl = document.getElementById('pinInput'); if (inEl) inEl.focus(); } });
+
+  const pinInput = document.getElementById('pinInput');
+  if (pinInput) {
+    pinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const ok = unlockApp();
+        if (!ok) { pinInput.select(); }
+      }
+    });
+    // autofocus the PIN field on load if not yet unlocked
+    setTimeout(() => { if (!window.appUnlocked && pinInput) pinInput.focus(); }, 50);
+  }
+});
+
+/* ---------- Supabase-backed server functions ---------- */
+
+// helper: sanitize phone digits
+function sanitizePhone(p){ return String(p || '').replace(/\D/g, ''); }
+
+/* ---------- searchPhoneHistory ---------- */
+async function searchPhoneHistory(phone){
+  try {
+    const clean = sanitizePhone(phone);
+    if (!clean) return { status: 'NEW', name: '', history: [] };
+
+    const { data, error } = await supa.from('orders')
+      .select('id,bill_order_no,phone,customer_name,wearer,delivery_date,garment_type,style,posture,measurements_upper,measurements_lower,waistcoat_details,fabric_upper_name,fabric_upper_color,fabric_lower_name,fabric_lower_color,notes_upper,notes_lower,pant_style,loosing_val')
+      .order('id', { ascending: false })
+      .limit(5000); // widen history window so older orders for the same phone are not dropped
+
+    if (error) { console.error('searchPhoneHistory error', error); return { status: 'NEW', name: '', history: [] }; }
+
+    const matches = [];
+    let name = '';
+    for (let row of (data || [])) {
+      const p = sanitizePhone(row.phone || '');
+      if (p !== clean) continue;
+      const full = String(row.customer_name || '').trim();
+      if (!name) name = full.split(' (')[0];
+
+      const dataObj = {
+        style: row.style || {},
+        posture: row.posture || {},
+        upper: row.measurements_upper || {},
+        lower: row.measurements_lower || {},
+        wc: row.waistcoat_details || {},
+        fabName: row.fabric_upper_name || '',
+        fabColor: row.fabric_upper_color || '',
+        fabLowerName: row.fabric_lower_name || '',
+        fabLowerColor: row.fabric_lower_color || '',
+        notesUpper: row.notes_upper || '',
+        notesLower: row.notes_lower || '',
+        pantStyle: row.pant_style || '',
+        loosing: row.loosing_val || ''
+      };
+
+      matches.push({
+        billRef: row.bill_order_no || '',
+        rowIndex: row.id,
+        wearer: row.wearer || (full.includes('(') ? full.split('(')[1].replace(')','') : 'Client'),
+        garment: row.garment_type || '',
+        date: row.delivery_date || '',
+        phone: row.phone || '',
+        data: dataObj
+      });
+    }
+
+    return matches.length ? { status: 'FOUND', name, history: matches } : { status: 'NEW', name: '', history: [] };
+  } catch (e) { console.error(e); return { status: 'NEW', name: '', history: [] }; }
+}
+
+/* ---------- searchByName ---------- */
+async function searchByName(query){
+  try {
+    if (!query) return [];
+    const q = String(query || '').toLowerCase().trim();
+    const { data, error } = await supa.from('orders')
+      .select('id,bill_order_no,phone,customer_name,wearer,delivery_date,garment_type')
+      .ilike('customer_name', `%${q}%`)
+      .order('id', { ascending: false })
+      .limit(30);
+    if (error) { console.error('searchByName error', error); return []; }
+    const matches = data.map(r => {
+      const rawName = String(r.customer_name || '').trim();
+      const wearer = r.wearer || (rawName.includes('(') ? rawName.split('(')[1].replace(')','') : 'Client');
+      const nameOnly = rawName.split(' (')[0];
+      return { name: nameOnly, wearer, phone: r.phone || '', date: r.delivery_date || '', rowIndex: r.id, garment: r.garment_type || '' };
+    });
+    return matches;
+  } catch (e) { console.error(e); return []; }
+}
+
+/* ---------- getOrderData ---------- */
+async function getOrderData(rowIndex){
+  try {
+    if (!rowIndex) return { status: 'NOT_FOUND' };
+    const { data, error } = await supa.from('orders').select('*').eq('id', rowIndex).single();
+    if (error || !data) { console.error('getOrderData fetch err', error); return { status: 'NOT_FOUND' }; }
+
+    const row = data;
+    const d = {
+      style: row.style || {},
+      posture: row.posture || {},
+      upper: row.measurements_upper || {},
+      lower: row.measurements_lower || {},
+      wc: row.waistcoat_details || {},
+      fabUpperName: row.fabric_upper_name || '',
+      fabUpperColor: row.fabric_upper_color || '',
+      fabLowerName: row.fabric_lower_name || '',
+      fabLowerColor: row.fabric_lower_color || '',
+      notesUpper: row.notes_upper || '',
+      notesLower: row.notes_lower || '',
+      pantStyle: row.pant_style || '',
+      loosing: row.loosing_val || ''
+    };
+
+    const full = String(row.customer_name || '').trim();
+    return {
+      status: 'FOUND',
+      billNo: row.bill_order_no || '',
+      date: row.delivery_date || '',
+      name: full.split(' (')[0],
+      wearer: row.wearer || (full.includes('(') ? full.split('(')[1].replace(')','') : 'Client'),
+      phone: row.phone || '',
+      garment: row.garment_type || '',
+      style: d.style,
+      posture: d.posture,
+      upper: d.upper,
+      lower: d.lower,
+      wc: d.wc,
+      loosing: d.loosing || '',
+      pantStyle: d.pantStyle || '',
+      fabUpperName: d.fabUpperName || '',
+      fabUpperColor: d.fabUpperColor || '',
+      fabLowerName: d.fabLowerName || '',
+      fabLowerColor: d.fabLowerColor || '',
+      notesUpper: d.notesUpper || '',
+      notesLower: d.notesLower || '',
+      fabName: d.fabUpperName || '',
+      fabColor: d.fabUpperColor || '',
+      version: String(row.version || ''),
+      is_delivered: row.is_delivered || false,
+      delivered_at: row.delivered_at || null,
+      created_at: row.created_at || null
+    };
+  } catch (e) { console.error(e); return { status: 'NOT_FOUND' }; }
+}
+
+/* ---------- Storage helper: base64 -> Blob ---------- */
+function base64ToBlob(base64, mime) {
+  const byteChars = atob(base64);
+  const byteNumbers = new Array(byteChars.length);
+  for (let i = 0; i < byteChars.length; i++) byteNumbers[i] = byteChars.charCodeAt(i);
+  const byteArray = new Uint8Array(byteNumbers);
+  return new Blob([byteArray], { type: mime || 'image/jpeg' });
+}
+
+/* ---------- supaSaveOrder (INSERT-ONLY) ---------- */
+async function supaSaveOrder(form, fileObj, force) {
+  // guard: fail fast with structured error if locked
+  if (!window.appUnlocked) {
+    return { status: 'ERROR', msg: 'App is locked. Enter PIN first.' };
+  }
+
+  try {
+    // canonicalize version (kept for compatibility)
+    const prevVer = Number(String(form.currentVersion || '').replace(/^V/i, '')) || 0;
+    const nextVer = 'V' + (prevVer + 1);
+
+    // optional photo upload
+    let photoUrl = null;
+    if (fileObj && fileObj.data) {
+      try {
+        const cleanName = (fileObj.name || 'fabric').replace(/\s+/g, '_').replace(/[^\w\-.]/g, '');
+        const filename = `${Date.now()}_${cleanName}`;
+        const blob = base64ToBlob(fileObj.data, fileObj.mime || 'image/jpeg');
+        const { data: up, error: upErr } = await supa.storage.from(STORAGE_BUCKET).upload(filename, blob, { upsert: false });
+        if (upErr) {
+          console.error('upload error', upErr);
+          return { status: 'ERROR', msg: 'Storage upload failed: ' + (upErr.message || upErr) };
+        }
+        const pub = supa.storage.from(STORAGE_BUCKET).getPublicUrl(filename);
+        photoUrl = (pub && pub.data && pub.data.publicUrl) || pub.publicUrl || null;
+      } catch (uErr) {
+        console.warn('photo upload exception', uErr);
+      }
+    }
+
+    // Build row
+    const row = {
+      bill_order_no: form.billNo || null,
+      delivery_date: form.delDate || null,
+      customer_name: form.name || form.custName || '',
+      wearer: form.wearer || '',
+      phone: form.custPhone || '',
+      garment_type: form.garment || '',
+      style: form.style || {},
+      posture: form.posture || {},
+      measurements_upper: form.upper || {},
+      measurements_lower: form.lower || {},
+      waistcoat_details: form.wc || {},
+      fabric_upper_name: form.fabUpperName || form.fabName || '',
+      fabric_upper_color: form.fabUpperColor || form.fabColor || '',
+      fabric_lower_name: form.fabLowerName || '',
+      fabric_lower_color: form.fabLowerColor || '',
+      notes_upper: form.notesUpper || form.notes || '',
+      notes_lower: form.notesLower || '',
+      pant_style: form.pantStyle || '',
+      loosing_val: form.loosing || form.val_loosing || '',
+      // app token required by RLS policy
+      app_token: "GROOMSKART_INTERNAL_V1"
+    };
+
+    // insert
+    const { data: ins, error: insErr } = await supa.from('orders').insert([row]).select().single();
+   if (insErr) {
+  console.error('insert err', insErr);
+
+  if (
+    insErr.code === '23505' ||
+    String(insErr.message || '').includes('uniq_active_order_per_garment')
+  ) {
+    return {
+      status: 'ERROR',
+      msg: 'This garment is already saved for this bill. Duplicate prevented.'
+    };
+  }
+
+  return {
+    status: 'ERROR',
+    msg: 'Insert failed: ' + (insErr.message || insErr)
+  };
+}
+   return { status: 'SUCCESS', msg: '✅ Order Saved', billNo: ins.bill_order_no || form.billNo };
+  } catch (e) { console.error('supaSaveOrder ex', e); return { status: 'ERROR', msg: String(e && e.message ? e.message : e) }; }
+}
+
+/* ---------- UI: Search & Print wiring ---------- */
+function decideSearch() {
+  const q = (document.getElementById('searchAny') && document.getElementById('searchAny').value) ? document.getElementById('searchAny').value.trim() : '';
+  if(!q) return showModal('Enter Phone or Name!');
+  resetSearchState();
+  if (q.match(/^\d+$/)) {
+    document.getElementById('cPhone').value = q;
+    doPhoneSearch(q);
+  } else {
+    const sm = document.getElementById('searchMsg'); if (sm) sm.innerText = 'Searching Name...';
+    searchByName(q).then(showNameResults).catch(err => { console.error(err); showNameResults([]); });
+  }
+}
+
+function showNameResults(matches) {
+  const list = document.getElementById('nameSearchResults'); if (!list) return;
+  list.innerHTML = '';
+  const sm = document.getElementById('searchMsg'); if (sm) sm.innerText = '';
+  if(!matches || matches.length === 0) return list.innerHTML = 'No matches found.';
+  matches.forEach(m => {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-outline-dark w-100 mb-2 text-start p-2';
+    btn.innerHTML = `<strong>${m.name} (${m.wearer})</strong><br>📱 ${m.phone} <br><small>Last: ${m.date}</small>`;
+    btn.onclick = () => { closeAllModals(); document.getElementById('cPhone').value = m.phone; document.getElementById('cName').value = m.name; doPhoneSearch(m.phone); };
+    list.appendChild(btn);
+  });
+  new bootstrap.Modal(document.getElementById('nameSearchModal')).show();
+}
+
+async function doPhoneSearch(p) {
+  if(!p || p.length < 6) return showModal('Phone too short');
+  try {
+    const curVerEl = document.getElementById('currentVer'); if (curVerEl) curVerEl.value = 0;
+    const res = await searchPhoneHistory(p);
+    if(res && res.status === 'FOUND'){
+      const sm = document.getElementById('searchMsg'); if (sm) sm.innerHTML = "<span class='text-success'>History Found!</span>";
+      const cNameEl = document.getElementById('cName'); if (cNameEl) cNameEl.value = res.name;
+      const hb = document.getElementById('historyBlock'); if (hb) hb.classList.remove('hidden');
+      historyData = res.history || [];
+      const sel = document.getElementById('wearerHistorySelect'); if (sel && historyData.length) { sel.innerHTML = '<option value="">-- Select History Item --</option>'; historyData.forEach((item, index) => { const opt = document.createElement('option'); opt.value = index; let gLabel = item.garment ? item.garment : 'Unknown Item'; opt.innerText = `${item.wearer} | ${gLabel} | Bill #${item.billRef}`; sel.appendChild(opt); }); }
+    } else {
+      const sm = document.getElementById('searchMsg'); if (sm) sm.innerHTML = "<span class='text-warning'>New Customer</span>";
+      const hb = document.getElementById('historyBlock'); if (hb) hb.classList.add('hidden');
+    }
+  } catch(e){ console.error(e); showModal('Server search error'); }
+}
+
+let historyData = [];
+let reprintData = null;
+
+function loadSelectedWearer(){
+  const idx = document.getElementById('wearerHistorySelect').value;
+  if(idx === '' || !historyData[idx]) return;
+  const d = historyData[idx];
+  const curGarment = document.getElementById('gType').value;
+  document.getElementById('cWearer').value = d.wearer;
+  fillAllGhosts(d.data, d.garment, curGarment);
+  if(d.data && d.data.fabName) document.getElementById('fabricUpperName').value = d.data.fabName;
+  showModal(`Loaded History for Bill #${d.billRef}`);
+  isDirty = true;
+}
+
+async function triggerReprintLogic(){
+  const idx = document.getElementById('wearerHistorySelect').value;
+  if(idx === '' || !historyData[idx]) return showModal('Select a history item first!');
+  const rowIdx = historyData[idx].rowIndex;
+  showModal('Fetching full data for selected item...');
+  try {
+    const data = await getOrderData(rowIdx);
+    if(!data || data.status !== 'FOUND') return showModal('Error: Could not fetch order data.');
+    reprintData = data;
+    closeAllModals();
+    showPrintModal(true);
+  } catch(e){ console.error(e); showModal('Error fetching order'); }
+}
+
+function showPrintModal(isReprint = false) { if(!isReprint) reprintData = null; new bootstrap.Modal(document.getElementById('printModal')).show(); }
+
+/* ---------- Printing helpers ---------- */
+function getDeliveryStatus(dateStr) {
+  if (!dateStr) return { text: 'N/A', urgent: false };
+  let dateObj;
+  if (dateStr.includes('-')) {
+    const parts = dateStr.split('-');
+    if (parts[0].length === 4) { dateObj = new Date(parts[0], parts[1] - 1, parts[2]); } else { dateObj = new Date(parts[2], parts[1] - 1, parts[0]); }
+  } else { return { text: 'N/A', urgent: false }; }
+  const today = new Date(); today.setHours(0,0,0,0); dateObj.setHours(0,0,0,0);
+  const diffDays = Math.ceil((dateObj - today) / (1000*60*60*24));
+  if (diffDays < 0) return { text: 'REPRINT', urgent: true };
+  if (diffDays <= 5) return { text: dateStr, urgent: true };
+  return { text: dateStr, urgent: false };
+}
+
+function populateThermalReceipt(d) {
+  if (!d || typeof d !== 'object') { console.error('populateThermalReceipt: missing/invalid data'); return; }
+  d.upper = d.upper || {}; d.lower = d.lower || {}; d.style = d.style || {}; d.wc = d.wc || {}; d.posture = d.posture || { back: '', stomach: '', shoulder: '', neck: '' };
+  const g = (d.garment || '').toLowerCase(); let gLabel = d.garment || 'ITEM';
+  document.getElementById('th_item').innerText = gLabel.toUpperCase();
+  document.getElementById('th_bill').innerText = d.billNo || '';
+  document.getElementById('th_name').innerText = (d.name || '') + (d.wearer ? ` (${d.wearer})` : '');
+  const status = getDeliveryStatus(d.delDate || d.date); const dateTxt = status.text; document.getElementById('th_del_date').innerText = status.urgent ? '⚠️ ' + dateTxt : dateTxt;
+  let tblUp = ''; const addU = (lbl,val) => { if(val !== undefined && val !== null && val !== '') tblUp += `<tr><th>${lbl}</th><td>${val}</td></tr>`; };
+  if(d.upper.len) addU('Length', d.upper.len); if(d.upper.chest) addU('Chest', d.upper.chest); if(d.upper.stom) addU('Pet', d.upper.stom); if(d.upper.hip) addU('Hip', d.upper.hip); if(d.upper.shld) addU('Shoulder', d.upper.shld); if(d.upper.slv) addU('Hand', d.upper.slv); if(d.upper.neck) addU('Neck', d.upper.neck); if(d.upper.cuff) addU('Cuff', d.upper.cuff); if(d.upper.mohri) addU('Mohri', d.upper.mohri);
+  document.getElementById('th_tbody_up').innerHTML = tblUp;
+  let tblLo = ''; const addL = (lbl,val) => { if(val!==undefined && val!==null && val!=='') tblLo += `<tr><th>${lbl}</th><td>${val}</td></tr>`; };
+  if(d.lower.waist) addL('Pant W', d.lower.waist); if(d.lower.len) addL('Pant L', d.lower.len); if(d.lower.thigh) addL('Thigh', d.lower.thigh); if(d.lower.mohri) addL('Mohri', d.lower.mohri);
+  document.getElementById('th_tbody_low').innerHTML = tblLo;
+  const upperOnly = ['kurta','shirt','blazer','nehru jacket','waistcoat']; const isUpperOnly = upperOnly.some(x => g.includes(x)); document.getElementById('th_lower_section').classList.toggle('hidden', isUpperOnly || tblLo === '');
+  let designTxt = 'Standard'; if(g.includes('suit') || g.includes('blazer')) designTxt = `${d.style.suit || ''} | ${d.style.btns || ''}`.trim(); document.getElementById('th_design_block').innerText = designTxt;
+  const fabUpper = d.fabUpperName ? `${d.fabUpperName} ${d.fabUpperColor || ''}`.trim() : ''; const fabLower = d.fabLowerName ? `${d.fabLowerName} ${d.fabLowerColor || ''}`.trim() : '';
+  document.getElementById('th_fab_upper').innerText = fabUpper || (d.fabName || '-'); if(fabLower) { document.getElementById('th_fab_lower').innerText = fabLower; document.getElementById('th_fab_lower_row').classList.remove('hidden'); } else { document.getElementById('th_fab_lower_row').classList.add('hidden'); }
+  document.getElementById('th_loose').innerText = d.loosing ? d.loosing + '"' : '-'; if(g.includes('suit') && d.style.suit === '3-Piece') { document.getElementById('th_wc_row').classList.remove('hidden'); document.getElementById('th_wc_len').innerText = d.wc.len || ''; } else { document.getElementById('th_wc_row').classList.add('hidden'); }
+  document.getElementById('th_fab_col').innerText = d.fabUpperColor || d.fabColor || '-';
+}
+
+function populateStandardCard(d) {
+  if (!d || typeof d !== 'object') { console.error('populateStandardCard: missing/invalid data'); return; }
+  d.upper = d.upper || {}; d.lower = d.lower || {}; d.style = d.style || {}; d.wc = d.wc || {}; d.posture = d.posture || { back: '', stomach: '', shoulder: '', neck: '' };
+  const g = (d.garment || '').toLowerCase(); const gLabel = d.garment || 'ITEM';
+  const upperOnly = ['shirt', 'kurta', 'nehru jacket', 'waistcoat', 'blazer']; const lowerOnly = ['pant', 'pyjama', 'patiala', 'churidar', 'aligarh']; const bothParts = ['suit', 'indowestern', 'sherwani'];
+  const hideLower = upperOnly.some(x => g.includes(x)); const hideUpper = lowerOnly.some(x => g.includes(x));
+  if (hideUpper) { document.getElementById('print_left_col').style.display = 'none'; document.getElementById('print_right_col').style.display = 'flex'; document.getElementById('print_left_col').style.borderRight = 'none'; document.getElementById('print_right_col').style.borderLeft = 'none'; }
+  else if (hideLower) { document.getElementById('print_right_col').style.display = 'none'; document.getElementById('print_left_col').style.display = 'flex'; document.getElementById('print_left_col').style.borderRight = 'none'; document.getElementById('print_right_col').style.borderLeft = 'none'; }
+  else { document.getElementById('print_left_col').style.display = 'flex'; document.getElementById('print_right_col').style.display = 'flex'; document.getElementById('print_left_col').style.borderRight = '2px dashed #000'; document.getElementById('print_right_col').style.borderLeft = ''; }
+  const status = getDeliveryStatus(d.delDate || d.date); const dateTxt = status.text; const urgent = status.urgent;
+  const sides = ['L','R']; sides.forEach(s => {
+    const sideVisible = (s === 'L') ? !hideUpper : !hideLower;
+    const billEl = document.getElementById(`pj_bill_${s}`); if (billEl) billEl.innerText = d.billNo || '';
+    let displayName = d.name || ''; if (d.wearer && d.wearer !== 'Self' && d.wearer !== 'Client' && d.wearer !== '') displayName += ` (${d.wearer})`;
+    const nameEl = document.getElementById(`pj_name_${s}`); if (nameEl) nameEl.innerText = displayName;
+    const delEl = document.getElementById(`pj_del_${s}`); if (delEl) delEl.innerText = dateTxt;
+    const urgEl = document.getElementById(`pj_urgent_${s}`); if (urgEl) { if (urgent) urgEl.classList.remove('hidden'); else urgEl.classList.add('hidden'); }
+    const itemEl = document.getElementById(`pj_item_${s}`); if (itemEl) {
+      if (!sideVisible) itemEl.innerText = '';
+      else {
+        if (s === 'L') {
+          if (g.includes('suit')) itemEl.innerText = `SUIT (${d.style.suit || 'STANDARD'})`;
+          else if (g.includes('indowestern')) itemEl.innerText = `INDOWESTERN (${d.style.indo || 'STANDARD'})`;
+          else if (g.includes('sherwani')) itemEl.innerText = 'SHERWANI';
+          else itemEl.innerText = gLabel.toUpperCase() + ' (UPPER)';
+        } else {
+          itemEl.innerText = (['suit','blazer','sherwani','indowestern'].some(x => g.includes(x))) ? 'PANT / LOWER' : gLabel.toUpperCase() + ' (LOWER)';
+        }
+      }
+    }
+    const img = document.getElementById(`pj_photo_${s}`); if (img) { if (!sideVisible) { img.style.display = 'none'; img.src = ''; } else { img.src = d.photoSrc || ''; img.style.display = d.photoSrc ? 'block' : 'none'; } }
+  });
+  document.getElementById('pj_bp_back_L').innerText = d.posture.back || '';
+  document.getElementById('pj_bp_stom_L').innerText = d.posture.stomach || '';
+  document.getElementById('pj_bp_shld_L').innerText = d.posture.shoulder || '';
+  document.getElementById('pj_bp_neck_L').innerText = d.posture.neck || '';
+  document.getElementById('pj_loose_L').innerText = d.loosing || '';
+  document.getElementById('pj_notes_L').innerText = d.notesUpper || d.notes || '';
+  document.getElementById('pj_notes_R').innerText = d.notesLower || '';
+  let fabTxtUpper = (d.fabUpperName || '-') + ' ' + (d.fabUpperColor || ''); let fabTxtLower = (d.fabLowerName || '-') + ' ' + (d.fabLowerColor || '');
+  document.getElementById('pj_fab_L').innerText = (d.fabUpperName ? fabTxtUpper.trim() : '-'); document.getElementById('pj_fab_R').innerText = (d.fabLowerName ? fabTxtLower.trim() : '-');
+  const designRow = document.getElementById('pj_design_row_L'); if (g.includes('suit') || g.includes('blazer')) { designRow.style.display = 'block'; let dNotes = []; if (d.style && d.style.lapel) dNotes.push(`Lapel: ${d.style.lapel}`); if (d.style && d.style.btns) dNotes.push(`Btn: ${d.style.btns}`); if (d.style && d.style.vent) dNotes.push(`Vent: ${d.style.vent}`); document.getElementById('pj_design_L').innerText = dNotes.join(' | '); } else if (g.includes('indowestern')) { designRow.style.display = 'block'; let dNotes = [`Style: ${d.style?.indo || 'STANDARD'}`]; if (d.style?.indoInnerLen) dNotes.push(`Inner Len: ${d.style.indoInnerLen}`); document.getElementById('pj_design_L').innerText = dNotes.join(' | '); } else { designRow.style.display = 'none'; }
+  document.getElementById('pj_waist_type_R').innerText = d.pantStyle || '-';
+  const genRow = (l,v) => (v !== undefined && v !== null && v !== '') ? `<tr><th>${l}</th><td>${v}</td></tr>` : '';
+  if (!(['pant','pyjama','patiala','churidar','aligarh'].some(x => (d.garment || '').toLowerCase().includes(x)))) {
+    let uHTML = '';
+    uHTML += genRow('Length', d.upper.len); uHTML += genRow('Chest', d.upper.chest); uHTML += genRow('Stomach', d.upper.stom); uHTML += genRow('Hip', d.upper.hip); uHTML += genRow('Shoulder', d.upper.shld); uHTML += genRow('Sleeve', d.upper.slv); uHTML += genRow('Neck', d.upper.neck); uHTML += genRow('Cuff', d.upper.cuff); uHTML += genRow('Mohri', d.upper.mohri); uHTML += genRow('X-Back', d.upper.xb); uHTML += genRow('Bicep', d.upper.bic);
+    if ((d.garment || '').toLowerCase().includes('suit') && d.style?.suit === '3-Piece') { uHTML += genRow('WC Length', d.wc?.len); uHTML += genRow('WC Neck', d.wc?.neck); }
+    if ((d.garment || '').toLowerCase().includes('indowestern') && d.style?.indoInnerLen) { uHTML += genRow('Inner Jacket Len', d.style.indoInnerLen); }
+    document.getElementById('pj_tbl_upper').innerHTML = uHTML;
+  } else { document.getElementById('pj_tbl_upper').innerHTML = ''; }
+  if (!(['shirt','blazer','waistcoat','nehru jacket','kurta'].some(x => (d.garment || '').toLowerCase().includes(x)))) {
+    let lHTML = '';
+    lHTML += genRow('Length', d.lower.len); lHTML += genRow('Waist', d.lower.waist); lHTML += genRow('Hip', d.lower.hip); lHTML += genRow('Thigh', d.lower.thigh); lHTML += genRow('Asan', d.lower.asan); lHTML += genRow('Mohri', d.lower.mohri);
+    document.getElementById('pj_tbl_lower').innerHTML = lHTML;
+  } else { document.getElementById('pj_tbl_lower').innerHTML = ''; }
+}
+
+/* ---------- UI helpers ---------- */
+function resetSearchState() {
+  const curVerEl = document.getElementById('currentVer'); if (curVerEl) curVerEl.value = 0;
+  historyData = [];
+  const selEl = document.getElementById('wearerHistorySelect'); if (selEl) selEl.innerHTML = '<option value="">-- Select History Item --</option>';
+  const hb = document.getElementById('historyBlock'); if (hb) hb.classList.add('hidden');
+  const cNameEl = document.getElementById('cName'); if (cNameEl) cNameEl.value = '';
+  const cWearerEl = document.getElementById('cWearer'); if (cWearerEl) cWearerEl.value = '';
+  const searchMsg = document.getElementById('searchMsg'); if (searchMsg) searchMsg.innerText = 'Searching...';
+  document.querySelectorAll('.ghost').forEach(g => g.innerText = '');
+  isDirty = false;
+  const btnSave = document.getElementById('btnSave'); if (btnSave) btnSave.innerText = 'SAVE ORDER';
+}
+
+function fillAllGhosts(d, prevG, curG) { if (!d) return; const set = (id, v) => { const el = document.getElementById(id); if(el && v) el.innerText = 'Last: ' + v; }; set('g_u_chest', d.upper?.chest); set('g_u_stom', d.upper?.stom); set('g_u_hip', d.upper?.hip); set('g_u_bic', d.upper?.bic); set('g_u_xb', d.upper?.xb); set('g_l_waist', d.lower?.waist); set('g_l_hip', d.lower?.hip); set('g_l_thigh', d.lower?.thigh); if(prevG === curG) { set('g_u_len', d.upper?.len); set('g_u_shld', d.upper?.shld); set('g_u_slv', d.upper?.slv); set('g_u_neck', d.upper?.neck); set('g_u_cuff', d.upper?.cuff); set('g_u_mohri', d.upper?.mohri); set('g_u_ah', d.upper?.ah); set('g_l_len', d.lower?.len); set('g_l_asan', d.lower?.asan); set('g_l_mohri', d.lower?.mohri); } }
+function clearGhosts() { document.querySelectorAll('.ghost').forEach(g => g.innerText = ''); }
+
+function fullReset() {
+  const form = document.getElementById('orderForm'); if (form) form.reset();
+  resetSearchState();
+  const billEl = document.getElementById('billNo'); if (billEl) billEl.value = '';
+  const searchAny = document.getElementById('searchAny'); if (searchAny) searchAny.value = '';
+  const cPhone = document.getElementById('cPhone'); if (cPhone) cPhone.value = '';
+  const cName = document.getElementById('cName'); if (cName) cName.value = '';
+  const searchMsg = document.getElementById('searchMsg'); if (searchMsg) searchMsg.innerText = '';
+  reprintData = null;
+  const btnPrint = document.getElementById('btnPrint'); if (btnPrint) btnPrint.disabled = true;
+  const btnSave = document.getElementById('btnSave'); if (btnSave) { btnSave.disabled = false; btnSave.innerText = 'SAVE ORDER'; }
+  clearGhosts(); clearSnapshot(); uiLogic(); lastSavedFormSnapshot = null;
+}
+
+function nextPerson() {
+  const form = document.getElementById('orderForm'); if (form) form.reset();
+  const cWearer = document.getElementById('cWearer'); if (cWearer) cWearer.value = '';
+  reprintData = null;
+  const btnPrint = document.getElementById('btnPrint'); if (btnPrint) btnPrint.disabled = true;
+  const btnSave = document.getElementById('btnSave'); if (btnSave) { btnSave.disabled = false; btnSave.innerText = 'SAVE ORDER'; }
+  clearGhosts(); clearSnapshot(); uiLogic(); showModal('Enter next person details'); lastSavedFormSnapshot = null;
+}
+
+/* ---------- Helper: compare current form with last saved snapshot ---------- */
+function isFormUnchanged(current, last) {
+  if (!current || !last) return false;
+  try {
+    return JSON.stringify(current) === JSON.stringify(last);
+  } catch (e) {
+    console.warn('isFormUnchanged compare failed', e);
+    return false;
+  }
+}
+
+/* BEGIN: Summary-before-save JS (inserted) */
+
+// small HTML escape util (safe if not already defined)
+if (typeof escapeHtml === 'undefined') {
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+}
+
+// Compute small human-sanity warnings from form object
+function computeSummaryWarnings(form) {
+  const w = [];
+  const u = (form.upper || {});
+  const l = (form.lower || {});
+  const toNum = (v) => { const n = Number(String(v||'').replace(/[^0-9.]/g,'')); return isNaN(n) ? null : n; };
+
+  const uChest = toNum(u.chest), uWaist = toNum(u.stom || u.waist), uShoulder = toNum(u.shld), uSleeve = toNum(u.slv);
+  const lSeat = toNum(l.hip || l.seat), lWaist = toNum(l.waist), lLength = toNum(l.len);
+
+  if (uSleeve && uShoulder && uSleeve > (uShoulder + 45)) w.push('Sleeve much longer than shoulder — re-check sleeve.');
+  if (lSeat !== null && lWaist !== null && lSeat < lWaist) w.push('Seat < Lower-waist — verify seat measurement.');
+  if (uChest !== null && uWaist !== null && uChest < uWaist) w.push('Chest < Upper-waist — unusual, please confirm.');
+  if (lLength !== null && uSleeve !== null && lLength < (uSleeve - 2)) w.push('Lower length less than sleeve length — confirm style.');
+  // required field warnings (not blocking)
+  if (!form.billNo) w.push('Missing: Bill / Order No.');
+  if (!form.delDate) w.push('Missing: Delivery Date.');
+  if (!form.name) w.push('Missing: Customer Name.');
+  // return unique warnings
+  return Array.from(new Set(w));
+}
+
+// Render the summary HTML into #summaryBody and warnings into #summaryWarnings
+function renderSummaryForModal(form) {
+  const g = form.garment || '';
+  const upper = form.upper || {};
+  const lower = form.lower || {};
+  const style = form.style || {};
+
+  let html = '';
+
+  html += `<div style="background:#111;color:#fff;padding:10px;border-radius:6px;">
+             <div><strong>Bill:</strong> ${escapeHtml(form.billNo||'—')}</div>
+             <div><strong>Customer:</strong> ${escapeHtml(form.name||'—')} ${form.wearer ? '(' + escapeHtml(form.wearer) + ')' : ''}</div>
+             <div><strong>Delivery:</strong> ${escapeHtml(form.delDate||'—')}</div>
+             <div><strong>Garment:</strong> ${escapeHtml(g)}</div>`;
+
+  // ✅ SHOW STYLE ONLY FOR VALID GARMENTS
+  const garmentHasStyle = ['Suit','Indowestern','Sherwani'].includes(g);
+  const styleValue = style.suit || style.indo || '';
+
+  if (garmentHasStyle && styleValue) {
+    html += `<div style="margin-top:8px;"><strong>Style:</strong> ${escapeHtml(styleValue)}</div>`;
+  }
+
+  html += `</div>`;
+
+  // ===== UPPER =====
+  html += `<div style="margin-top:10px;">
+            <strong>UPPER</strong>
+            <div style="padding:8px;background:#f8f9fa;color:#000;border-radius:6px;margin-top:6px;">
+              ${upper.len ? 'Length: ' + escapeHtml(upper.len) + '<br>' : ''}
+              ${upper.chest ? 'Chest: ' + escapeHtml(upper.chest) + '<br>' : ''}
+              ${upper.stom ? 'Stomach: ' + escapeHtml(upper.stom) + '<br>' : ''}
+              ${upper.hip ? 'Hip: ' + escapeHtml(upper.hip) + '<br>' : ''}
+              ${upper.shld ? 'Shoulder: ' + escapeHtml(upper.shld) + '<br>' : ''}
+              ${upper.slv ? 'Sleeve: ' + escapeHtml(upper.slv) + '<br>' : ''}
+              ${upper.neck ? 'Neck: ' + escapeHtml(upper.neck) + '<br>' : ''}
+            </div>
+          </div>`;
+
+  // ===== LOWER =====
+  html += `<div style="margin-top:10px;">
+            <strong>LOWER</strong>
+            <div style="padding:8px;background:#f8f9fa;color:#000;border-radius:6px;margin-top:6px;">
+              ${lower.len ? 'Length: ' + escapeHtml(lower.len) + '<br>' : ''}
+              ${lower.waist ? 'Waist: ' + escapeHtml(lower.waist) + '<br>' : ''}
+              ${lower.hip ? 'Hip: ' + escapeHtml(lower.hip) + '<br>' : ''}
+              ${lower.thigh ? 'Thigh: ' + escapeHtml(lower.thigh) + '<br>' : ''}
+              ${lower.asan ? 'Asan/Rise: ' + escapeHtml(lower.asan) + '<br>' : ''}
+            </div>
+          </div>`;
+
+  // ===== FABRIC + NOTES =====
+  html += `<div style="margin-top:10px;">
+            <strong>Fabric / Notes</strong>
+            <div style="padding:8px;background:#111;color:#fff;border-radius:6px;margin-top:6px;">
+              ${form.fabUpperName ? 'Upper: ' + escapeHtml(form.fabUpperName + ' ' + (form.fabUpperColor||'')) + '<br>' : ''}
+              ${form.fabLowerName ? 'Lower: ' + escapeHtml(form.fabLowerName + ' ' + (form.fabLowerColor||'')) + '<br>' : ''}
+              ${form.notesUpper ? 'Notes (Upper): ' + escapeHtml(String(form.notesUpper).slice(0,240)) + '<br>' : ''}
+              ${form.notesLower ? 'Notes (Lower): ' + escapeHtml(String(form.notesLower).slice(0,240)) + '<br>' : ''}
+            </div>
+          </div>`;
+
+  return html;
+}
+// open summary modal — runs validations, renders summary and warnings
+function openSummaryBeforeSave() {
+  try {
+    const form = getFormObject();
+    // copy phone fallback from submitAll behavior
+    let phone = document.getElementById('cPhone') ? document.getElementById('cPhone').value : '';
+    if (!phone) { const sa = document.getElementById('searchAny'); if (sa) phone = sa.value; }
+    if (!form.billNo) { showModal('Bill / Order No is required before preview'); return; }
+    if (!phone) { showModal('Phone is required before preview'); return; }
+    // render
+    const body = document.getElementById('summaryBody'); const warnEl = document.getElementById('summaryWarnings');
+    const warnings = computeSummaryWarnings(form);
+    if (body) body.innerHTML = renderSummaryForModal(form);
+    if (warnEl) {
+      if (warnings.length) {
+        warnEl.innerHTML = `<div class="text-warning" style="font-weight:800">Warnings:<br>• ${warnings.join('<br>• ')}</div>`;
+      } else {
+        warnEl.innerHTML = `<div class="text-muted" style="font-weight:700">No obvious warnings detected.</div>`;
+      }
+    }
+    new bootstrap.Modal(document.getElementById('summaryModal')).show();
+    // store current draft for reference (optional)
+    window.__orderDraftForSummary = form;
+  } catch (e) { console.error('openSummaryBeforeSave error', e); showModal('Could not open summary.'); }
+}
+
+// confirm from summary (close modal then call your existing submitAll with force=true)
+function confirmSaveFromSummary() {
+  try {
+    // hide summary modal
+    closeAllModals();
+    // call your save flow with force=true so it will bypass "no change" blocking if needed
+    submitAll(false);
+  } catch (e) {
+    console.error('confirmSaveFromSummary error', e);
+    showModal('Save failed to start.');
+  }
+}
+
+/* END: Summary-before-save JS */
+
+/* ---------- Submit / Save flow (uses supaSaveOrder) ---------- */
+async function submitAll(force = false) {
+  // guard: do not even try if app locked
+  if (!window.appUnlocked) { showModal('App is locked. Enter PIN first.'); return; }
+
+  // Immediate lock to avoid race conditions from double-clicks.
+  if (isSaving) { showModal('Save already in progress. Please wait.'); return; }
+
+  // lock immediately
+  isSaving = true;
+  const btn = document.getElementById('btnSave');
+  if (btn) { btn.disabled = true; btn.innerText = 'SAVING...'; }
+
+  // helper to restore UI state & show an optional message
+  const restoreSaveState = (message) => {
+    isSaving = false;
+    if (btn) { btn.disabled = false; btn.innerText = 'SAVE ORDER'; }
+    if (message) showModal(message);
+  };
+
+  try {
+    if (!isDirty && !force) { restoreSaveState('No changes to save.'); return; }
+
+    const bill = document.getElementById('billNo') ? String(document.getElementById('billNo').value).trim() : '';
+    const delDateVal = document.getElementById('delDate') ? document.getElementById('delDate').value : '';
+    let phone = document.getElementById('cPhone') ? document.getElementById('cPhone').value : '';
+    if (!phone) { const sa = document.getElementById('searchAny'); if (sa) phone = sa.value; }
+    const photoFile = document.getElementById('fabricPhoto') ? document.getElementById('fabricPhoto').files[0] : null;
+    const fabUpper = document.getElementById('fabricUpperName') ? document.getElementById('fabricUpperName').value : '';
+    const fabLower = document.getElementById('fabricLowerName') ? document.getElementById('fabricLowerName').value : '';
+    if (!bill || !phone) { restoreSaveState('Missing: Bill or Phone!'); return; }
+    const g = document.getElementById('gType') ? document.getElementById('gType').value : '';
+    const hasLower = ['Pant','Pyjama','Patiala','Suit','Churidar','Aligarh','Indowestern','Sherwani'].includes(g);
+    if(!photoFile) {
+      if(g && !hasLower && !fabUpper) { restoreSaveState('Enter Upper Fabric or Upload Photo!'); return; }
+      if(g && hasLower && (!fabUpper && !fabLower)) { restoreSaveState('Enter Upper and/or Lower Fabric (or upload Photo)!'); return; }
+    }
+    if (phone && sanitizePhone(phone).length < 6) { restoreSaveState('Invalid Phone'); return; }
+    let missing = false;
+    const checkGroup = (cls) => { document.querySelectorAll(cls).forEach(inp => { if(inp.offsetParent !== null && inp.value === '') { inp.classList.add('is-invalid'); missing = true; } else { inp.classList.remove('is-invalid'); } }); };
+    if(!document.getElementById('mod_upper').classList.contains('hidden')) checkGroup('.req-upper');
+    if(!document.getElementById('mod_lower').classList.contains('hidden')) checkGroup('.req-lower');
+    if(missing) { restoreSaveState('Fill all Red Boxes!'); return; }
+
+    // Build a current-form snapshot here (same shape used for saving)
+    const currentFormSnapshot = getFormObject();
+    currentFormSnapshot.custPhone = phone;
+    currentFormSnapshot.custName = document.getElementById('cName') ? document.getElementById('cName').value : '';
+    currentFormSnapshot.currentVersion = document.getElementById('currentVer') ? document.getElementById('currentVer').value : 0;
+    currentFormSnapshot.hasPhoto = !!photoFile;
+
+    // UI-level no-change detection: if nothing changed compared to lastSavedFormSnapshot, block save
+    if (!force && lastSavedFormSnapshot && isFormUnchanged(currentFormSnapshot, lastSavedFormSnapshot)) {
+      restoreSaveState('No changes detected.');
+      return;
+    }
+
+    const runSave = async (fileObj) => {
+      const form = getFormObject(); form.custPhone = phone; form.custName = document.getElementById('cName') ? document.getElementById('cName').value : ''; form.currentVersion = document.getElementById('currentVer') ? document.getElementById('currentVer').value : 0; form.hasPhoto = !!fileObj;
+
+      try {
+        // helpful debug log (prints the final row-like object shape before sending)
+        console.log('ROW BEFORE SEND:', form);
+
+        const r = await supaSaveOrder(form, fileObj, force);
+        const restoreSaveBtn = () => { const bl = document.getElementById('btnSave'); if (bl) { bl.disabled = false; bl.innerText = 'SAVE ORDER'; } isSaving = false; };
+        if (!r) { restoreSaveBtn(); showModal('No response from server.'); return; }
+        if (r.status === 'WARNING') { if (confirm(r.msg)) { isSaving = false; submitAll(true); } else { restoreSaveBtn(); } return; }
+        if (r.status === 'ERROR') { restoreSaveBtn(); showModal(r.msg || 'Server error.'); return; }
+        // SUCCESS
+        showModal(r.msg || 'Saved.'); restoreSaveBtn(); const curVerEl = document.getElementById('currentVer'); if (curVerEl) { curVerEl.value = Number(curVerEl.value || 0) + 1; }
+        const serverBill = r.billNo || r.savedBillNo || r.bill || null; if (serverBill) { const billEl = document.getElementById('billNo'); if (billEl) billEl.value = serverBill; }
+
+        // capture saved snapshot and set reprintData
+        try {
+          const savedSnapshot = getFormObject();
+          if (serverBill) savedSnapshot.billNo = serverBill;
+          savedSnapshot._serverResponse = r;
+          reprintData = savedSnapshot;
+
+          // IMPORTANT: store deep-copy into lastSavedFormSnapshot for UI-level no-change detection
+          lastSavedFormSnapshot = JSON.parse(JSON.stringify(savedSnapshot));
+        } catch(e){ console.warn('Could not capture saved snapshot for immediate reprint.', e); reprintData = null; }
+
+        const btnPrint = document.getElementById('btnPrint'); if (btnPrint) btnPrint.disabled = false;
+        if(photoFile) { const reader = new FileReader(); reader.onload = (e) => { const dataUrl = e.target.result; const pL = document.getElementById('pj_photo_L'); const pR = document.getElementById('pj_photo_R'); if (pL) { pL.src = dataUrl; pL.style.display = dataUrl ? 'block' : 'none'; } if (pR) { pR.src = dataUrl; pR.style.display = dataUrl ? 'block' : 'none'; } }; reader.readAsDataURL(photoFile); }
+        isDirty = false; localStorage.removeItem(AUTOSAVE_KEY);
+
+        // reload dashboard to reflect new insert if relevant
+        try { loadDashboardData(); } catch(e){ /* ignore reload errors */ }
+      } catch (err) { console.error('Save flow error', err); showModal('Save failed'); const bl = document.getElementById('btnSave'); if (bl) { bl.disabled = false; bl.innerText = 'SAVE ORDER'; } isSaving = false; }
+    };
+
+    if(photoFile) {
+      const reader = new FileReader(); reader.onload = function(e) { runSave({ data: e.target.result.split(',')[1], mime: photoFile.type, name: photoFile.name }); }; reader.readAsDataURL(photoFile);
+    } else { runSave(null); }
+  } catch (err) {
+    console.error('submitAll fatal error', err);
+    // ensure UI unlocked on unexpected fatal
+    isSaving = false;
+    if (btn) { btn.disabled = false; btn.innerText = 'SAVE ORDER'; }
+    showModal('Save failed.');
+  }
+}
+
+/* ---------- Helpers: getFormObject, getReprintObject ---------- */
+function getFormObject(){
+  const gType = document.getElementById('gType') ? document.getElementById('gType').value : '';
+  return {
+    billNo: document.getElementById('billNo') ? document.getElementById('billNo').value : '',
+    delDate: document.getElementById('delDate') ? document.getElementById('delDate').value : '',
+    name: document.getElementById('cName') ? document.getElementById('cName').value : '',
+    wearer: document.getElementById('cWearer') ? document.getElementById('cWearer').value : '',
+    garment: gType,
+    fabUpperName: document.getElementById('fabricUpperName') ? document.getElementById('fabricUpperName').value : '',
+    fabUpperColor: document.getElementById('fabricUpperColor') ? document.getElementById('fabricUpperColor').value : '',
+    fabLowerName: document.getElementById('fabricLowerName') ? document.getElementById('fabricLowerName').value : '',
+    fabLowerColor: document.getElementById('fabricLowerColor') ? document.getElementById('fabricLowerColor').value : '',
+    notesUpper: document.getElementById('notesUpper') ? document.getElementById('notesUpper').value : '',
+    notesLower: document.getElementById('notesLower') ? document.getElementById('notesLower').value : '',
+    photoSrc: (document.getElementById('pj_photo_L') && document.getElementById('pj_photo_L').src) ? document.getElementById('pj_photo_L').src : '',
+    loosing: document.getElementById('val_loosing') ? document.getElementById('val_loosing').value : '',
+    notes: document.getElementById('notesUpper') ? document.getElementById('notesUpper').value : '',
+    style: {
+      suit: document.getElementById('suitStyle') ? document.getElementById('suitStyle').value : '',
+      lapel: document.getElementById('suitLapel') ? document.getElementById('suitLapel').value : '',
+      btns: document.getElementById('suitButtons') ? document.getElementById('suitButtons').value : '',
+      vent: document.getElementById('suitVent') ? document.getElementById('suitVent').value : '',
+      indo: document.getElementById('indoStyle') ? document.getElementById('indoStyle').value : '',
+      indoInnerLen: document.getElementById('indo_inner_len') ? document.getElementById('indo_inner_len').value : ''
+    },
+    upper: {
+      len: document.getElementById('u_len') ? document.getElementById('u_len').value : '',
+      chest: document.getElementById('u_chest') ? document.getElementById('u_chest').value : '',
+      stom: document.getElementById('u_stom') ? document.getElementById('u_stom').value : '',
+      hip: document.getElementById('u_hip') ? document.getElementById('u_hip').value : '',
+      shld: document.getElementById('u_shld') ? document.getElementById('u_shld').value : '',
+      slv: document.getElementById('u_slv') ? document.getElementById('u_slv').value : '',
+      neck: document.getElementById('u_neck') ? document.getElementById('u_neck').value : '',
+      xb: document.getElementById('u_xb') ? document.getElementById('u_xb').value : '',
+      bic: document.getElementById('u_bic') ? document.getElementById('u_bic').value : '',
+      cuff: document.getElementById('u_cuff') ? document.getElementById('u_cuff').value : '',
+      mohri: document.getElementById('u_mohri') ? document.getElementById('u_mohri').value : ''
+    },
+    lower: {
+      len: document.getElementById('l_len') ? document.getElementById('l_len').value : '',
+      waist: document.getElementById('l_waist') ? document.getElementById('l_waist').value : '',
+      thigh: document.getElementById('l_thigh') ? document.getElementById('l_thigh').value : '',
+      asan: document.getElementById('l_asan') ? document.getElementById('l_asan').value : '',
+      hip: document.getElementById('l_hip') ? document.getElementById('l_hip').value : '',
+      mohri: document.getElementById('l_mohri') ? document.getElementById('l_mohri').value : ''
+    },
+    wc: {
+      len: document.getElementById('wc_len') ? document.getElementById('wc_len').value : '',
+      neck: document.getElementById('wc_neck') ? document.getElementById('wc_neck').value : ''
+    },
+    pantStyle: document.getElementById('halfElastic') ? (document.getElementById('halfElastic').checked ? 'Half Elastic' : 'Normal') : 'Normal',
+    posture: {
+      back: document.querySelector('input[name="p_back"]:checked') ? document.querySelector('input[name="p_back"]:checked').value : '',
+      stomach: document.querySelector('input[name="p_stom"]:checked') ? document.querySelector('input[name="p_stom"]:checked').value : '',
+      shoulder: document.querySelector('input[name="p_shld"]:checked') ? document.querySelector('input[name="p_shld"]:checked').value : '',
+      neck: document.querySelector('input[name="p_neck"]:checked') ? document.querySelector('input[name="p_neck"]:checked').value : ''
+    }
+  };
+}
+function getReprintObject(){ return reprintData; }
+
+/* ---------- Printing actions ---------- */
+function doPrint(mode){
+  const currentBill = (document.getElementById('billNo') && document.getElementById('billNo').value) ? String(document.getElementById('billNo').value).trim() : '';
+  if (reprintData && reprintData.billNo && currentBill && String(reprintData.billNo).trim() !== currentBill) { reprintData = null; }
+  const data = reprintData ? getReprintObject() : getFormObject();
+  if(mode === 'standard') populateStandardCard(data); else populateThermalReceipt(data);
+  document.body.classList.remove('mode-standard','mode-thermal');
+  document.body.classList.add(mode === 'standard' ? 'mode-standard' : 'mode-thermal');
+  setTimeout(() => window.print(), 500);
+  setTimeout(() => { document.body.classList.remove('mode-standard','mode-thermal'); closeAllModals(); }, 2000);
+}
+
+/* ---------- UI logic for showing relevant fields ---------- */
+function uiLogic() {
+  const tEl = document.getElementById('gType'); const t = tEl ? tEl.value : ''; const tLower = (t || '').toLowerCase().trim(); const suitStyleEl = document.getElementById('suitStyle'); const suitStyle = suitStyleEl ? suitStyleEl.value : '';
+  ['opt_suit','opt_indo','opt_kurta','mod_upper','mod_lower','div_neck','div_cuff','div_mohri_u','div_hand'].forEach(id => { const el = document.getElementById(id); if(el) el.classList.add('hidden'); });
+  const fabricUpperBlock = document.getElementById('fabricUpperBlock');
+  const fabricLowerBlock = document.getElementById('fabricLowerBlock');
+  const notesLowerBlock = document.getElementById('notesLowerBlock');
+  const notesUpper = document.getElementById('notesUpper');
+  const upperOnly = ['shirt','kurta','nehru jacket','waistcoat','blazer']; const lowerOnly = ['pant','pyjama','patiala','churidar','aligarh']; const bothParts = ['suit','indowestern','sherwani'];
+  const isUpperOnly = upperOnly.includes(tLower); const isLowerOnly = lowerOnly.includes(tLower); const isBoth = bothParts.includes(tLower);
+  if (isLowerOnly) { const modLower = document.getElementById('mod_lower'); if(modLower) modLower.classList.remove('hidden'); const modUpper = document.getElementById('mod_upper'); if(modUpper) modUpper.classList.add('hidden'); }
+  else if (isUpperOnly) { const modUpper = document.getElementById('mod_upper'); if(modUpper) modUpper.classList.remove('hidden'); const modLower = document.getElementById('mod_lower'); if(modLower) modLower.classList.add('hidden'); }
+  else if (isBoth) { const modUpper = document.getElementById('mod_upper'); if(modUpper) modUpper.classList.remove('hidden'); const modLower = document.getElementById('mod_lower'); if(modLower) modLower.classList.remove('hidden'); }
+  else { const modUpper = document.getElementById('mod_upper'); if(modUpper) modUpper.classList.remove('hidden'); const modLower = document.getElementById('mod_lower'); if(modLower) modLower.classList.add('hidden'); }
+  if (isLowerOnly) {
+  if (fabricUpperBlock) fabricUpperBlock.classList.add('hidden');
+  if (fabricLowerBlock) fabricLowerBlock.classList.remove('hidden');
+  if (notesLowerBlock) notesLowerBlock.classList.remove('hidden');
+  if (notesUpper) notesUpper.classList.add('hidden');
+}
+else if (isUpperOnly) {
+  if (fabricUpperBlock) fabricUpperBlock.classList.remove('hidden');
+  if (fabricLowerBlock) fabricLowerBlock.classList.add('hidden');
+  if (notesLowerBlock) notesLowerBlock.classList.add('hidden');
+  if (notesUpper) notesUpper.classList.remove('hidden');
+}
+else if (isBoth) {
+  if (fabricUpperBlock) fabricUpperBlock.classList.remove('hidden');
+  if (fabricLowerBlock) fabricLowerBlock.classList.remove('hidden');
+  if (notesLowerBlock) notesLowerBlock.classList.remove('hidden');
+  if (notesUpper) notesUpper.classList.remove('hidden');
+}
+  else { if (fabricUpperBlock) fabricUpperBlock.classList.remove('hidden'); if (fabricLowerBlock) fabricLowerBlock.classList.add('hidden'); if (notesLowerBlock) notesLowerBlock.classList.add('hidden'); }
+  const handNeckList = ['shirt','suit','blazer','kurta','indowestern','sherwani']; if (handNeckList.includes(tLower)) { const divHand = document.getElementById('div_hand'); if(divHand) divHand.classList.remove('hidden'); const divNeck = document.getElementById('div_neck'); if(divNeck) divNeck.classList.remove('hidden'); }
+  if (tLower === 'suit' || tLower === 'blazer') { const os = document.getElementById('opt_suit'); if (os) os.classList.remove('hidden'); const dm = document.getElementById('div_mohri_u'); if (dm) dm.classList.remove('hidden'); if (suitStyle && (suitStyle.toLowerCase().includes('jodhpuri') || suitStyle === 'Tuxedo')) { const dl = document.getElementById('div_lapel_box'); if(dl) dl.classList.add('hidden'); } else { const dl = document.getElementById('div_lapel_box'); if(dl) dl.classList.remove('hidden'); } if (tLower === 'blazer') { const ds = document.getElementById('div_suit_style_box'); if(ds) ds.classList.add('hidden'); } else { const ds = document.getElementById('div_suit_style_box'); if(ds) ds.classList.remove('hidden'); } if (tLower === 'suit' && suitStyle === '3-Piece') { const wc = document.getElementById('wc_block'); if (wc) wc.classList.remove('hidden'); } else { const wc = document.getElementById('wc_block'); if (wc) wc.classList.add('hidden'); } }
+  if (tLower === 'indowestern') { const oi = document.getElementById('opt_indo'); if (oi) oi.classList.remove('hidden'); const dm = document.getElementById('div_mohri_u'); if (dm) dm.classList.remove('hidden'); const indoStyleEl = document.getElementById('indoStyle'); if (indoStyleEl && indoStyleEl.value === 'Open Indowestern') { const inner = document.getElementById('indo_inner'); if(inner) inner.classList.remove('hidden'); } else { const inner = document.getElementById('indo_inner'); if(inner) inner.classList.add('hidden'); } }
+  if (tLower === 'kurta') { const ok = document.getElementById('opt_kurta'); if(ok) ok.classList.remove('hidden'); const ksl = document.querySelector('input[name="k_sleeve"]:checked'); if (ksl && ksl.value === 'Cuff') { const dc = document.getElementById('div_cuff'); if(dc) dc.classList.remove('hidden'); const dm = document.getElementById('div_mohri_u'); if(dm) dm.classList.add('hidden'); } else { const dm = document.getElementById('div_mohri_u'); if(dm) dm.classList.remove('hidden'); const dc = document.getElementById('div_cuff'); if(dc) dc.classList.add('hidden'); } }
+  if (tLower === 'shirt') { const dc = document.getElementById('div_cuff'); if(dc) dc.classList.remove('hidden'); }
+}
+
+/* initialize UI */
+uiLogic();
+
+/* ================= DASHBOARD LOGIC ================= */
+
+function parseDateISO(d) {
+  if (!d) return null;
+  // support 'YYYY-MM-DD' and ISO
+  const parts = String(d).split('T')[0].split('-');
+  if (parts.length === 3) return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  const dt = new Date(d);
+  return isNaN(dt.getTime()) ? null : dt;
+}
+
+function daysBetween(a, b) {
+  const ad = new Date(a); ad.setHours(0,0,0,0);
+  const bd = new Date(b); bd.setHours(0,0,0,0);
+  const diff = Math.ceil((ad - bd) / (1000*60*60*24));
+  return diff;
+}
+
+function formatDateShort(d) {
+  if (!d) return '-';
+  const dt = parseDateISO(d);
+  if (!dt) return d;
+  return dt.toISOString().split('T')[0];
+}
+
+/**
+ * loadDashboardData
+ * - loads recent rows (descending created_at)
+ * - dedup by bill_order_no (or id if bill missing) keeping the most recent
+ * - categorizes rows and renders dashboard sections
+ */
+async function loadDashboardData() {
+  if (!window.appUnlocked) {
+    // If locked, don't fetch
+    console.warn('Dashboard fetch skipped: app locked');
+    return;
+  }
+
+  try {
+    // fetch latest 1000 rows (adjust limit if you have huge data)
+    const { data, error } = await supa.from('orders')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+
+    if (error) {
+      console.error('loadDashboardData fetch error', error);
+      showModal('Dashboard load failed: ' + (error.message || 'server error'));
+      return;
+    }
+    // ================= FIX: GARMENT-LEVEL DASHBOARD =================
+
+// Each row = ONE garment
+// Do NOT dedupe by bill number
+
+const rows = data || [];
+
+// normalize today
+const today = new Date();
+today.setHours(0, 0, 0, 0);
+
+const active = [];
+const delayed = [];
+const todayList = [];
+const next3 = [];
+const next7 = [];
+
+for (const row of rows) {
+  // skip delivered items
+  if (row.is_delivered) continue;
+
+  const delDate = row.delivery_date ? parseDateISO(row.delivery_date) : null;
+  const daysDiff = delDate ? daysBetween(delDate, today) : null;
+
+  const item = {
+    id: row.id,
+    bill: row.bill_order_no || '',
+    name: row.customer_name || '',
+    wearer: row.wearer || '',
+    phone: row.phone || '',
+    garment: row.garment_type || 'Unknown',
+    delivery_date: row.delivery_date || '',
+    created_at: row.created_at || null
+  };
+
+  // ACTIVE (all non-delivered)
+  active.push(item);
+
+   // DELAYED
+  if (delDate && daysDiff < 0) {
+    delayed.push({ ...item, days_delayed: Math.abs(daysDiff) });
+  }
+
+
+  // TODAY
+  if (delDate && daysDiff === 0) {
+    todayList.push(item);
+  }
+
+  // NEXT 3 DAYS
+  if (delDate && daysDiff > 0 && daysDiff <= 3) {
+    next3.push(item);
+  }
+
+  // NEXT 7 DAYS
+  if (delDate && daysDiff > 0 && daysDiff <= 7) {
+    next7.push(item);
+  }
+}
+ // Aggregated summary: total active + breakdown by garment
+    const totalToDeliver = active.length;
+    const byGarment = {};
+    for (const it of active) {
+      const g = (it.garment || 'Unknown') || 'Unknown';
+      byGarment[g] = (byGarment[g] || 0) + 1;
+    }
+    renderDashboard({
+  active,
+  delayed,
+  todayList,
+  next3,
+  next7,
+  totalToDeliver: active.length,
+  byGarment
+});
+
+
+    renderDashboard({ active, delayed, todayList, next3, next7, totalToDeliver, byGarment });
+
+  } catch (err) {
+    console.error('loadDashboardData err', err);
+    showModal('Dashboard load error');
+  }
+}
+
+function renderDashboard({ active, delayed, todayList, next3, next7, totalToDeliver, byGarment }) {
+  // summary totals
+  const sumEl = document.getElementById('summaryTotals');
+  if (sumEl) sumEl.innerText = `${totalToDeliver} items pending`;
+
+  const tableBody = document.getElementById('summaryByGarment');
+  if (tableBody) {
+    tableBody.innerHTML = '';
+    const entries = Object.entries(byGarment).sort((a,b) => b[1]-a[1]);
+    if (entries.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="2" class="muted">None</td></tr>';
+    } else {
+      for (const [g,c] of entries) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td>${g}</td><td class="text-end">${c}</td>`;
+        tableBody.appendChild(tr);
+      }
+    }
+  }
+
+  // lists (Active)
+  const activeList = document.getElementById('activeOrdersList');
+  if (activeList) {
+    activeList.innerHTML = '';
+    if (active.length === 0) activeList.innerHTML = '<div class="muted p-2">No active pending orders.</div>';
+    active.forEach(row => {
+      const div = document.createElement('div');
+      div.className = 'dash-item';
+      const left = document.createElement('div');
+      left.innerHTML = `<div class="meta">${row.bill || row.id} — ${row.name} ${row.wearer ? '('+row.wearer+')' : ''}</div><div class="muted">${row.garment} • ${formatDateShort(row.delivery_date)} • ${row.phone}</div>`;
+      const right = document.createElement('div');
+      right.style.display = 'flex'; right.style.gap = '8px';
+      const btnMark = document.createElement('button');
+      btnMark.className = 'btn btn-sm btn-gold btn-small';
+      btnMark.innerText = 'Mark Delivered';
+      btnMark.onclick = () => { if (confirm(`Mark ${row.bill || row.id} as delivered?`)) markOrderDelivered(row); };
+      right.appendChild(btnMark);
+      div.appendChild(left); div.appendChild(right);
+      activeList.appendChild(div);
+    });
+  }
+
+  // today / next3 / next7 / delayedSmall
+  const renderSmallList = (elId, list, max=6) => {
+    const el = document.getElementById(elId);
+    if (!el) return;
+    el.innerHTML = '';
+    if (!list || list.length === 0) { el.innerHTML = '<div class="muted p-2">None</div>'; return; }
+    list.slice(0, max).forEach(it => {
+      const d = document.createElement('div');
+      d.className = 'dash-item';
+      d.innerHTML = `<div><strong>${it.bill || it.id}</strong> <div class="muted">${it.name} • ${it.garment}</div></div>
+                     <div style="text-align:right"><div>${formatDateShort(it.delivery_date)}</div><div style="margin-top:6px"><button class="btn btn-outline-light btn-sm btn-small" onclick="openOrderForPrint('${encodeURIComponent(JSON.stringify(it))}')">View</button></div></div>`;
+      el.appendChild(d);
+    });
+  };
+
+  renderSmallList('todayList', todayList);
+  renderSmallList('next3List', next3);
+  renderSmallList('next7List', next7);
+
+  const delayedSmall = document.getElementById('delayedSmallList');
+  if (delayedSmall) {
+    delayedSmall.innerHTML = '';
+    if (!delayed || delayed.length === 0) delayedSmall.innerHTML = '<div class="muted p-2">None</div>';
+    else {
+      delayed.slice(0,6).forEach(it => {
+        const div = document.createElement('div'); div.className = 'dash-item';
+        div.innerHTML = `<div><strong>${it.bill || it.id}</strong> <div class="muted">${it.name} • ${it.garment}</div></div>
+                         <div style="text-align:right"><div class="badge-delayed">${it.days_delayed}d</div> <div style="margin-top:6px"><button class="btn btn-outline-light btn-sm btn-small" onclick="openOrderForPrint('${encodeURIComponent(JSON.stringify(it))}')">View</button></div></div>`;
+        delayedSmall.appendChild(div);
+      });
+    }
+  }
+
+  // counts
+  const activeCount = document.getElementById('activeCount'); if (activeCount) activeCount.innerText = `${active.length} active`;
+  // store last delayed set for modal
+  window._dashboard_delayed_details = delayed || [];
+}
+
+/**
+ * showDelayedModal — populate delayed details modal and open it.
+ */
+function showDelayedModal() {
+  const body = document.getElementById('delayedDetailsBody');
+  const delayed = window._dashboard_delayed_details || [];
+  if (!body) return;
+  if (!delayed || delayed.length === 0) {
+    body.innerHTML = '<div class="muted">No delayed orders.</div>';
+  } else {
+    const tbl = document.createElement('table');
+    tbl.className = 'table table-sm';
+    tbl.innerHTML = `<thead><tr><th>Bill</th><th>Customer</th><th>Wearer</th><th>Garment</th><th>Delivery</th><th>Days delayed</th><th></th></tr></thead>`;
+    const tb = document.createElement('tbody');
+
+    delayed.forEach(it => {
+      // safer: encode the JSON payload to avoid breaking onclick attributes
+      const payload = encodeURIComponent(JSON.stringify(it));
+      const tr = document.createElement('tr');
+
+      tr.innerHTML = `<td>${it.bill || it.id}</td>
+                      <td>${it.name}</td>
+                      <td>${it.wearer || '-'}</td>
+                      <td>${it.garment}</td>
+                      <td>${formatDateShort(it.delivery_date)}</td>
+                      <td>${it.days_delayed}</td>
+                      <td>
+                        <button class="btn btn-gold btn-sm" onclick="if(confirm('Mark ${String(it.bill || it.id)} as delivered?')) markOrderDelivered('${payload}')">Mark Delivered</button>
+                      </td>`;
+
+      tb.appendChild(tr);
+    });
+
+    tbl.appendChild(tb);
+    body.innerHTML = '';
+    body.appendChild(tbl);
+  }
+  new bootstrap.Modal(document.getElementById('delayedModal')).show();
+}
+ /**
+ * openOrderForPrint(encodedJSON)
+ * small helper to let operator view an order in reprint view quickly (uses existing print code)
+ */
+function openOrderForPrint(encodedStr) {
+  try {
+    const decoded = decodeURIComponent(encodedStr);
+    const obj = JSON.parse(decoded);
+    // build minimal reprint object (fields used by print)
+    const reprint = {
+      billNo: obj.bill || obj.id,
+      name: obj.name,
+      wearer: obj.wearer,
+      garment: obj.garment,
+      date: obj.delivery_date,
+      delDate: obj.delivery_date,
+      upper: {},
+      lower: {},
+      style: {},
+      wc: {},
+      loosing: '',
+      fabUpperName: '',
+      fabUpperColor: '',
+      notesUpper: ''
+    };
+    reprintData = reprint;
+    showPrintModal(true);
+  } catch (e) {
+    console.warn('openOrderForPrint error', e);
+    showModal('Could not open order for print.');
+  }
+}
+
+/**
+ * markOrderDelivered(latestRow)
+ * - latestRow must be an object representing the deduped latest row for an order
+ * - this function will insert a new row copying fields and setting is_delivered=true & delivered_at=now()
+ * - obeys insert-only model and your RLS app_token requirement
+ */
+/**
+ * markOrderDelivered(latestRow)
+ * Marks an existing order as delivered by updating the same row.
+ */
+/**
+ * markOrderDelivered(latestRow)
+ * Accepts an object or a JSON string (single/double encoded) or a decoded encodedURIComponent string.
+ * Updates the existing orders row by setting is_delivered and delivered_at.
+ */
+async function markOrderDelivered(latestRow) {
+  try {
+    // normalize input (object | JSON string | encoded URI component)
+    let row = latestRow;
+    if (typeof latestRow === 'string') {
+      // first try: it might be decodeURIComponent-wrapped (from delayed modal)
+      try { row = JSON.parse(decodeURIComponent(latestRow)); }
+      catch (e1) {
+        // second: maybe a plain JSON string
+        try { row = JSON.parse(latestRow); }
+        catch (e2) {
+          // third: maybe double-encoded JSON string inside quotes
+          try { row = JSON.parse(JSON.parse(latestRow)); }
+          catch (e3) { /* give up and keep raw */ }
+        }
+      }
+    }
+
+    if (!row || !row.id) {
+      console.error('markOrderDelivered: missing row id', row);
+      return showModal('Invalid order data. Cannot mark delivered.');
+    }
+
+    // update the canonical column names your app expects
+    const { data: updatedRow, error: updErr } = await supa
+      .from('orders')
+      .update({
+        is_delivered: true,                 // <<-- important: use is_delivered, not "delivered"
+        delivered_at: new Date().toISOString(),
+        delivered_by: 'operator',
+        app_token: "GROOMSKART_INTERNAL_V1"
+      })
+      .eq('id', row.id)
+      .select()
+      .single();
+
+    if (updErr) {
+      console.error('markOrderDelivered update error', updErr);
+      return showModal('Could not mark delivered: ' + (updErr.message || 'server error'));
+    }
+
+    showModal('Order marked as delivered.');
+    // refresh dashboard to reflect change
+    setTimeout(() => loadDashboardData(), 400);
+
+    return updatedRow;
+  } catch (err) {
+    console.error('markOrderDelivered fatal error', err);
+    showModal('Mark delivered failed.');
+    return null;
+  }
+}
+ /* initialize dashboard automatically if unlocked */
+setTimeout(() => {
+  if (window.appUnlocked) {
+    try { loadDashboardData(); } catch(e){ console.warn('initial dashboard load failed', e); }
+  }
+}, 400);
+
+/* ================ end dashboard logic ================= */
+
+  function hidePrintHelpers(){ document.querySelectorAll('.dashboard-tab, .no-print, .fixed').forEach(e=>e.dataset._disp = e.style.display, e.style.display='none'); }
+  function restorePrintHelpers(){ document.querySelectorAll('.dashboard-tab, .no-print, .fixed').forEach(e=>{ e.style.display = e.dataset._disp || ''; delete e.dataset._disp; }); }
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('print');
+    mq.addListener(m => m.matches ? hidePrintHelpers() : restorePrintHelpers());
+  }
+  window.addEventListener('beforeprint', hidePrintHelpers);
+  window.addEventListener('afterprint', restorePrintHelpers);
+
+</script>
+</body>
+</html>
